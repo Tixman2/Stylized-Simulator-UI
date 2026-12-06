@@ -31,7 +31,8 @@ If you cannot name 3 differences, redesign before coding.
 
 1. Read `docs/ui-rules.md`, `docs/screens.md`, `docs/effects.md`. For the look: `refs/screens/` and `assets/`.
    `lab/` and `refs/*.png` only approximate the motion.
-2. Create the ModuleScript `ReplicatedStorage.StudUI` with the content of `src/StudUI.luau`.
+2. Create the ModuleScripts `ReplicatedStorage.StudUI` and `ReplicatedStorage.StudWidgets` from `src/`.
+   Prefer small HUD pieces (counters, timers, badges, toasts, popups) over big windows: a simulator HUD is mostly small pieces.
 3. Install the textures (below). If that is impossible, tell the user; use the drawn buttons
    (`StudUI.Button`, `StudUI.Window`) only with their agreement.
 4. Build **every visible surface** from kit pieces (below). Never a flat colored Frame as a panel, never a
@@ -71,6 +72,12 @@ local window = StudUI.AssetWindow(gui, "SHOP", "RED", nil, "SHOP") -- last argum
 | Currency or stat display | `StudUI.Counter` |
 | Non-clickable texture: banner, label, slot | `StudUI.Static` |
 | Text | `StudUI.Label` |
+| Notification sliding in from the edge | `StudWidgets.Toast` |
+| Red count on a button corner | `StudWidgets.Badge` |
+| "+25" rising from a click | `StudWidgets.Popup` |
+| Boost with countdown | `StudWidgets.Timer` |
+| ON / OFF switch | `StudWidgets.Toggle` |
+| Hover hint | `StudWidgets.Tooltip` |
 
 ```lua
 StudUI.Preload() -- once, before building the UI
