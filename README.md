@@ -13,6 +13,7 @@ Kit Roblox (Luau) et skill Claude Code pour construire des interfaces « stud »
 | `examples/assets_demo.client.luau` | HUD avec ces textures |
 | `lab/index.html` | Labo : essayer les effets dans un navigateur |
 | `tools/icones_locales.py` | Télécharge chez vous les images du modèle, comme références |
+| `docs/ecrans.md`, `refs/ecrans/` | 7 schémas d'écrans : HUD, pets, rebirth, settings, daily, codes, spin |
 | `docs/reperes-video.md` | Références visuelles : moments clés de la vidéo |
 | `docs/effets.md`, `refs/` | Réglages et courbes des effets (planches approximatives) |
 | `docs/analyse-video.md` | Mesures : tailles, couleurs, animations |
