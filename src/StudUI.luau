@@ -2,6 +2,8 @@
 -- StudUI: stud-style simulator UI for Roblox. Client only.
 -- Values come from the reference video (docs/video-analysis.md) and model (docs/model-analysis.md).
 -- Textures are installed in ReplicatedStorage.StudAssets by tools/install_assets.luau.
+-- AI AGENTS: same textures and effects, NEVER the same layout as refs/screens/ or examples/.
+-- Show the user a plan with 3 layout differences before writing UI code. Rules: SKILL.md in the repository.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")

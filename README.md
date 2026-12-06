@@ -25,7 +25,8 @@ Roblox (Luau) kit and Claude Code skill for stud-style simulator interfaces.
 | `lab/index.html` | Try the effects in a browser |
 | `tools/download_refs.py` | Downloads the model's images to your machine from your `.rbxm` |
 | `docs/` | Video and model analysis, UI rules, sources |
-| `SKILL.md` | Instructions for Claude Code |
+| `SKILL.md` | Full instructions for AI agents |
+| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/`, `.cursor/`, `.windsurfrules` | The same rule, in the file each AI tool loads by itself |
 
 ## Install in Studio
 1. ModuleScript `StudUI` in `ReplicatedStorage`: paste `src/StudUI.luau`.
