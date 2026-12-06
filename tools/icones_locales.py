@@ -17,6 +17,10 @@ import urllib.request
 from pathlib import Path
 
 API = "https://thumbnails.roblox.com/v1/assets"
+
+
+def say(*parts):
+    print(*parts, flush=True)
 WIDE_NAMES = ["CYAN", "PURPLE", "YELLOW", "RED", "PINK", "WHITE", "RAINBOW", "GREEN"]  # ordre de lecture
 LIMIT = 64 * 1024 * 1024
 
@@ -190,7 +194,7 @@ def catalogue(items):
 
 def get(url):
     request = urllib.request.Request(url, headers={"User-Agent": "StudUI-refs"})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=20) as response:
         return response.read(LIMIT)
 
 
@@ -227,20 +231,34 @@ def locate():
 
 def main():
     arguments = [a for a in sys.argv[1:] if a != "--liste"]
+    say("Démarrage. Recherche du fichier .rbxm...")
     model = Path(arguments[0]) if arguments else locate()
+    say("Lecture de", model)
     found = catalogue(load(model))
+    say(len(found), "images trouvées dans le fichier.")
     if "--liste" in sys.argv:
         print("\n".join(sorted(found)))
         print(len(found), "images")
         return
     out = model.resolve().parent / "refs_locales"
     out.mkdir(exist_ok=True)
-    urls = image_urls(set(found.values()))
+    say("Demande des adresses à Roblox (jusqu'à une minute)...")
+    try:
+        urls = image_urls(set(found.values()))
+    except (OSError, ValueError, KeyError) as error:
+        raise SystemExit(f"Roblox ne répond pas comme prévu : {error!r}")
+    say(len(urls), "adresses reçues. Téléchargement...")
     saved, failed = [], []
-    for name, number in sorted(found.items()):
+    for index, (name, number) in enumerate(sorted(found.items()), 1):
+        say(f"{index}/{len(found)} {name}")
         url = urls.get(number, "")
         host = urllib.parse.urlparse(url).hostname or ""
-        data = get(url) if url.startswith("https://") and host.endswith(".rbxcdn.com") else b""
+        data = b""
+        if url.startswith("https://") and host.endswith(".rbxcdn.com"):
+            try:
+                data = get(url)
+            except OSError as error:
+                say("  échec :", error)
         if data.startswith(b"\x89PNG"):
             (out / f"{name}.png").write_bytes(data)
             saved.append(name)
@@ -252,9 +270,9 @@ def main():
         "<style>body{background:#14122a;color:#fff;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:8px}"
         "figure{margin:0;width:140px;text-align:center;word-break:break-all}img{width:100%}</style>" + cards,
         encoding="utf-8")
-    print(f"{len(saved)} images enregistrées dans {out}")
+    say(f"TERMINÉ : {len(saved)} images enregistrées dans {out}")
     if failed:
-        print("Non récupérées :", ", ".join(failed))
+        say("Non récupérées :", ", ".join(failed))
 
 
 if __name__ == "__main__":
