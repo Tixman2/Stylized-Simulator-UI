@@ -139,7 +139,7 @@ local function toggleShop()
 		shop.Close()
 		return
 	end
-	shop = StudUI.AssetWindow(gui, "SHOP", "PURPLE", Vector2.new(780, 576))
+	shop = StudUI.AssetWindow(gui, "SHOP", "PURPLE", Vector2.new(780, 576), "SHOP")
 	fill(shop.Body, 1)
 end
 

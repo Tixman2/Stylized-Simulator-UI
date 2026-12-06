@@ -613,7 +613,8 @@ end
 export type Window = { Root: Frame, Body: Frame, Close: () -> () }
 
 -- Fenêtre avec les textures installées ; disposition relevée dans le modèle de référence.
-function StudUI.AssetWindow(gui: ScreenGui, title: string, color: string, size: Vector2?): Window
+-- icon : nom d'icône posée à gauche du titre (ex. "SHOP").
+function StudUI.AssetWindow(gui: ScreenGui, title: string, color: string, size: Vector2?, icon: string?): Window
 	local template = StudUI.Asset("Windows/" .. color)
 	local total: Vector2 = size or template:GetAttribute("Size")
 	local root = StudUI.Anchor(gui, Vector2.new(0.5, 0.5), total)
@@ -623,10 +624,25 @@ function StudUI.AssetWindow(gui: ScreenGui, title: string, color: string, size: 
 	image.Size = UDim2.fromScale(1, 1)
 	image.Parent = root
 
-	local label = StudUI.Label(root, title, 64)
+	local label = StudUI.Label(root, title, 72)
 	label.AnchorPoint = Vector2.zero
 	label.Position = UDim2.fromScale(0.022, 0.04)
 	label.Size = UDim2.fromScale(0.733, 0.184)
+	if icon then
+		make("ImageLabel", {
+			Name = "TitleIcon",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.11, 0.13),
+			Size = UDim2.fromOffset(total.Y * 0.19, total.Y * 0.19),
+			ScaleType = Enum.ScaleType.Fit,
+			Image = StudUI.IconImage(icon),
+			Rotation = -8,
+			ZIndex = 3,
+		}, root)
+		label.Position = UDim2.fromScale(0.19, 0.04)
+		label.Size = UDim2.fromScale(0.6, 0.184)
+	end
 
 	local body: Frame = make("Frame", {
 		Name = "Body",
