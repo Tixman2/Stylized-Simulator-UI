@@ -5,20 +5,24 @@ description: Construire une interface Roblox de simulateur au style stud (HUD, b
 
 # UI stud de simulateur
 
-## Règle d'originalité
-Les références (vidéo, captures, `examples/`) donnent le **style**, pas le contenu.
+## Règle principale : mêmes textures, structure différente
+**Toujours identique** (sauf demande contraire) :
+- les textures installées, via `StudUI.AssetButton` et `StudUI.AssetWindow` ;
+- les effets du kit, la police FredokaOne, le texte blanc à contour noir.
 
-- Reprendre : studs, contours, dégradés, police, effets, hiérarchie des couleurs.
-- Concevoir pour le jeu de l'utilisateur : disposition, tailles, textes, choix des icônes et des couleurs,
-  structure des fenêtres.
-- Ne pas reproduire le HUD de la vidéo (HOME / SHOP / CENTRE, grille à gauche, « $ 1000 », SETTING'S).
-- Exception : l'utilisateur demande explicitement une copie.
-- Avant de coder, décrire en quelques lignes ce qui sera différent de la référence.
+**Toujours conçu pour le jeu de l'utilisateur** :
+- la disposition à l'écran, le nombre et la taille des boutons ;
+- les menus et leur organisation (grille, liste, onglets, barre en bas ou sur un côté) ;
+- les textes, et les icônes et couleurs choisies selon la fonction de chaque bouton.
+
+Ne pas reproduire le HUD de la vidéo (HOME / SHOP / CENTRE en haut, grille à gauche, « $ 1000 », SETTING'S),
+sauf si l'utilisateur demande une copie. Avant de coder, décrire la structure proposée en quelques lignes.
 
 1. Lire `docs/regles-ui.md`, `docs/reperes-video.md` et `docs/effets.md`. Pour l'apparence, demander à l'utilisateur
    des captures de la vidéo. Ne pas imiter `refs/` ni `lab/` : approximations pour les mouvements seulement.
 2. Créer le ModuleScript `ReplicatedStorage.StudUI` avec le contenu de `src/StudUI.luau`.
-3. Textures : voir ci-dessous. Sans elles, utiliser les boutons dessinés (`StudUI.Button`, `StudUI.Window`).
+3. Installer les textures (voir ci-dessous). Si c'est impossible, le dire à l'utilisateur ; n'utiliser les
+   boutons dessinés (`StudUI.Button`, `StudUI.Window`) qu'avec son accord.
 4. Lire `examples/assets_demo.client.luau` (textures) ou `examples/hud_demo.client.luau` (dessiné) pour
    l'usage des fonctions, pas comme maquette.
 5. Tester dans Studio (Play, émulateur mobile, console, capture) avant d'annoncer que c'est fini.
