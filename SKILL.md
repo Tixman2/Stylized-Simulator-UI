@@ -84,6 +84,8 @@ StudUI.Static(card, { Asset = "Squares/YELLOW", Icon = "STAR", Size = Vector2.ne
 
 Keep texture sizes close to their ratio: icons and squares about 1:1.1, wides about 2.2:1, windows about 1.33:1.
 
-## Performance
-Panels and bars draw studs as objects (3 per stud) unless `StudUI.Theme.StudImage` is set. Upload
-`assets/studui/stud_tile.png` once (Asset Manager > Import) and set its id before building the UI.
+## Stud tiles
+Panels, bars and drawn buttons get their studs from `assets/tiles/studs.png` once it is uploaded and
+`StudUI.Theme.StudImage` is set (see `assets/tiles/README.md`). Without it, every stud is 3 instances:
+ask the user for the asset id instead of shipping thousands of instances. One tile per surface; never use
+`lattice.png` on panels or bars.

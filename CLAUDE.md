@@ -12,7 +12,7 @@
 - Roblox stud simulator UI kit: `src/StudUI.luau`. Examples in `examples/`.
 - Reference: `docs/model-analysis.md` (first) and `docs/video-analysis.md`.
 - Status: tested in Roblox Studio on 2026-12-06 (installer, buttons, windows, Panel, Bar, Counter, Static).
-  Drawn studs cost thousands of instances: set `Theme.StudImage` to the uploaded `assets/studui/stud_tile.png`.
+  Drawn studs cost thousands of instances: set `Theme.StudImage` to the uploaded `assets/tiles/studs.png` (id still missing).
 - The whole repo is in English.
 - Third-party files: `assets/textures/` and `vendor/lft_productions/` (LFT_Productions, permission 2026-12-06),
   `assets/icons/` (@gvesster). See `assets/CREDITS.md`. Textures in Studio: `tools/install_assets.luau` (works).

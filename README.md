@@ -14,9 +14,10 @@ Roblox (Luau) kit and Claude Code skill for stud-style simulator interfaces.
 | Path | What it is |
 |---|---|
 | `src/StudUI.luau` | Buttons, windows, panels, bars, counters, springs, shine, bursts, glow, scaling |
-| `assets/studui/stud_tile.png` | Original stud tile (ours) to upload once: cheap stud panels of any size |
+| `assets/tiles/` | Seamless stud tiles for panels and bars of any size (see its README) |
 | `tools/install_assets.luau` | Installs the STUDUI textures from Roblox into `ReplicatedStorage.StudAssets` |
 | `examples/shop_demo.client.luau` | Shop with tabs, rarity cards and gem prices |
+| `examples/index_demo.client.luau` | Pet index: rarity filters, scrolling grid, locked cards, bar, counters (tested in Studio) |
 | `examples/assets_demo.client.luau` | Small HUD with the textures |
 | `examples/hud_demo.client.luau` | HUD drawn in code, no textures |
 | `assets/textures/` | STUDUI textures by LFT_Productions, published with permission |

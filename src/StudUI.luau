@@ -22,9 +22,10 @@ StudUI.Theme = {
 	TextStroke = 5,
 	Font = Enum.Font.FredokaOne,
 	Design = Vector2.new(1280, 720),
-	StudPitch = 17,
-	StudSize = 9,
-	StudImage = "", -- "rbxassetid://..." of assets/studui/stud_tile.png uploaded to your account: far fewer instances
+	StudPitch = 22,
+	StudSize = 12,
+	StudImage = "", -- "rbxassetid://..." of a seamless stud tile (white/grey on transparent): far fewer instances
+	StudsPerTile = 4, -- studs across one tile image (assets/tiles/studs.png: 4)
 	Stripes = true,
 	ShineMinTime = 0.85,
 	ShineMaxTime = 1.3,
@@ -173,7 +174,7 @@ local function studs(face: Frame, size: Vector2)
 			Size = UDim2.fromScale(1, 1),
 			Image = theme.StudImage,
 			ScaleType = Enum.ScaleType.Tile,
-			TileSize = UDim2.fromOffset(theme.StudPitch * 2, theme.StudPitch * 2),
+			TileSize = UDim2.fromOffset(theme.StudPitch * theme.StudsPerTile, theme.StudPitch * theme.StudsPerTile),
 		}, face)
 		return
 	end
@@ -353,7 +354,7 @@ function StudUI.Surface(root: GuiObject, size: Vector2, paletteName: string, ani
 			ColorSequenceKeypoint.new(1, rgb(colors[3])),
 		}),
 	}, face)
-	if StudUI.Theme.Stripes and StudUI.Theme.StudImage == "" then -- the tile already has stripes
+	if StudUI.Theme.Stripes then -- set Stripes = false if your tile already has stripes
 		overlay(face, "Stripes", 35, {
 			{ 0, 1 }, { 0.2, 1 }, { 0.201, 0.86 }, { 0.32, 0.86 }, { 0.321, 1 },
 			{ 0.55, 1 }, { 0.551, 0.86 }, { 0.67, 0.86 }, { 0.671, 1 }, { 1, 1 },
