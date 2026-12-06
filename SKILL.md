@@ -10,6 +10,8 @@ description: Construire une interface Roblox de simulateur au style stud (HUD, b
 - les textures installées, via `StudUI.AssetButton` et `StudUI.AssetWindow` ;
 - les effets du kit, la police FredokaOne, le texte blanc à contour noir.
 
+**Textes à l'écran en anglais**, sauf si l'utilisateur demande une autre langue.
+
 **Toujours conçu pour le jeu de l'utilisateur** :
 - la disposition à l'écran, le nombre et la taille des boutons ;
 - les menus et leur organisation (grille, liste, onglets, barre en bas ou sur un côté) ;

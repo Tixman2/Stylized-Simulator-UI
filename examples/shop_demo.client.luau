@@ -16,40 +16,40 @@ type Tab = { name: string, color: string, items: { Item } }
 -- Rareté : WHITE commun, GREEN peu commun, BLUE rare, PURPLE épique, YELLOW légendaire, RAINBOW mythique.
 local TABS: { Tab } = {
 	{ name = "BOOSTS", color = "CYAN", items = {
-		{ icon = "POTION", name = "x2 GEMMES", price = 150, rarity = "GREEN" },
-		{ icon = "SKIP", name = "VITESSE", price = 250, rarity = "GREEN" },
-		{ icon = "CLICKER", name = "AUTO-CLIC", price = 400, rarity = "BLUE" },
-		{ icon = "STAR", name = "CHANCE", price = 600, rarity = "BLUE" },
-		{ icon = "MONEY", name = "x2 ARGENT", price = 900, rarity = "PURPLE" },
+		{ icon = "POTION", name = "x2 GEMS", price = 150, rarity = "GREEN" },
+		{ icon = "SKIP", name = "SPEED", price = 250, rarity = "GREEN" },
+		{ icon = "CLICKER", name = "AUTO CLICK", price = 400, rarity = "BLUE" },
+		{ icon = "STAR", name = "LUCK", price = 600, rarity = "BLUE" },
+		{ icon = "MONEY", name = "x2 CASH", price = 900, rarity = "PURPLE" },
 		{ icon = "TP", name = "TELEPORT", price = 1200, rarity = "PURPLE" },
-		{ icon = "WHEELSPIN", name = "ROUE", price = 1800, rarity = "YELLOW" },
+		{ icon = "WHEELSPIN", name = "SPIN", price = 1800, rarity = "YELLOW" },
 		{ icon = "AURA", name = "SUPER BOOST", price = 3000, rarity = "RAINBOW" },
 	} },
 	{ name = "PETS", color = "PURPLE", items = {
-		{ icon = "PET", name = "CHIOT", price = 100, rarity = "WHITE" },
-		{ icon = "PET", name = "CHATON", price = 150, rarity = "WHITE" },
-		{ icon = "PET", name = "RENARD", price = 300, rarity = "GREEN" },
-		{ icon = "PET", name = "TIGRE", price = 450, rarity = "GREEN" },
-		{ icon = "PET", name = "LOUP", price = 700, rarity = "BLUE" },
+		{ icon = "PET", name = "PUPPY", price = 100, rarity = "WHITE" },
+		{ icon = "PET", name = "KITTEN", price = 150, rarity = "WHITE" },
+		{ icon = "PET", name = "FOX", price = 300, rarity = "GREEN" },
+		{ icon = "PET", name = "TIGER", price = 450, rarity = "GREEN" },
+		{ icon = "PET", name = "WOLF", price = 700, rarity = "BLUE" },
 		{ icon = "PET", name = "PANDA", price = 1100, rarity = "PURPLE" },
 		{ icon = "PET", name = "DRAGON", price = 2500, rarity = "YELLOW" },
-		{ icon = "PET", name = "PHENIX", price = 6000, rarity = "RAINBOW" },
+		{ icon = "PET", name = "PHOENIX", price = 6000, rarity = "RAINBOW" },
 	} },
 	{ name = "AURAS", color = "PINK", items = {
-		{ icon = "AURA", name = "ETINCELLE", price = 200, rarity = "WHITE" },
-		{ icon = "AURA", name = "BRAISE", price = 400, rarity = "GREEN" },
-		{ icon = "STAR", name = "ETOILE", price = 700, rarity = "BLUE" },
-		{ icon = "LIKE", name = "COEUR", price = 900, rarity = "RED" },
-		{ icon = "GEMS", name = "CRISTAL", price = 1300, rarity = "PURPLE" },
-		{ icon = "AURA", name = "BRASIER", price = 2000, rarity = "YELLOW" },
-		{ icon = "WHEELSPIN", name = "PRISME", price = 3500, rarity = "RAINBOW" },
-		{ icon = "AURA", name = "SOLEIL", price = 8000, rarity = "RAINBOW" },
+		{ icon = "AURA", name = "SPARK", price = 200, rarity = "WHITE" },
+		{ icon = "AURA", name = "EMBER", price = 400, rarity = "GREEN" },
+		{ icon = "STAR", name = "STAR", price = 700, rarity = "BLUE" },
+		{ icon = "LIKE", name = "HEART", price = 900, rarity = "RED" },
+		{ icon = "GEMS", name = "CRYSTAL", price = 1300, rarity = "PURPLE" },
+		{ icon = "AURA", name = "INFERNO", price = 2000, rarity = "YELLOW" },
+		{ icon = "WHEELSPIN", name = "PRISM", price = 3500, rarity = "RAINBOW" },
+		{ icon = "AURA", name = "SUN", price = 8000, rarity = "RAINBOW" },
 	} },
 	{ name = "VIP", color = "RAINBOW", items = {
 		{ icon = "VIP", name = "PASS VIP", price = 5000, rarity = "RAINBOW" },
-		{ icon = "GIFT", name = "CADEAU", price = 500, rarity = "YELLOW" },
-		{ icon = "GEMS", name = "PACK GEMMES", price = 1000, rarity = "BLUE" },
-		{ icon = "MONEY", name = "PACK ARGENT", price = 800, rarity = "GREEN" },
+		{ icon = "GIFT", name = "GIFT", price = 500, rarity = "YELLOW" },
+		{ icon = "GEMS", name = "GEM PACK", price = 1000, rarity = "BLUE" },
+		{ icon = "MONEY", name = "CASH PACK", price = 800, rarity = "GREEN" },
 	} },
 }
 
@@ -75,7 +75,7 @@ local function priceTag(parent: Instance, item: Item, position: UDim2)
 		Position = position,
 		Size = Vector2.new(110, 45),
 		OnClick = function()
-			print("Achat demandé au serveur :", item.name)
+			print("Purchase requested:", item.name)
 		end,
 	})
 	local face = button:FindFirstChildOfClass("ImageLabel") :: ImageLabel
@@ -139,7 +139,7 @@ local function toggleShop()
 		shop.Close()
 		return
 	end
-	shop = StudUI.AssetWindow(gui, "BOUTIQUE", "PURPLE", Vector2.new(780, 576))
+	shop = StudUI.AssetWindow(gui, "SHOP", "PURPLE", Vector2.new(780, 576))
 	fill(shop.Body, 1)
 end
 
