@@ -1,8 +1,10 @@
 --!strict
 -- StudUI : interface "stud" de simulateur pour Roblox. Client uniquement.
--- Mesures relevées sur une vidéo de référence en 1280x720 (voir docs/analyse-video.md).
+-- Valeurs tirées d'une vidéo (docs/analyse-video.md) et du modèle de référence (docs/analyse-modele.md).
 -- Aucun asset tiers : studs, rayures et reflets sont construits avec des Frames et des UIGradient.
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local StudUI = {}
 
@@ -13,18 +15,23 @@ end
 StudUI.Theme = {
 	Outline = rgb("0A0814"),
 	OutlineThickness = 2,
-	TextStroke = 4,
-	Font = Enum.Font.FredokaOne, -- proche de la référence, police exacte non confirmée
+	TextStroke = 5,
+	Font = Enum.Font.FredokaOne,
 	Design = Vector2.new(1280, 720),
 	StudPitch = 17,
 	StudSize = 9,
 	StudImage = "", -- "rbxassetid://..." : tuile dont vous avez les droits (bien moins d'instances)
 	Stripes = true,
-	ShineDuration = 0.27,
-	ShineMinWait = 2.5,
-	ShineMaxWait = 4.8,
-	HoverScale = 1.13,
-	HoverTime = 0.15,
+	ShineMinTime = 0.85,
+	ShineMaxTime = 1.3,
+	ShineMinWait = 1.5,
+	ShineMaxWait = 3.5,
+	HoverScale = 1.06,
+	HeldScale = Vector2.new(1.12, 0.82), -- écrasement tant que le bouton est enfoncé
+	Stiffness = 300,
+	Damping = 20,
+	ExitDamping = 36, -- retour sans rebond quand la souris sort
+	Glow = true,
 }
 
 -- Haut, milieu, bas de chaque dégradé.
@@ -41,6 +48,12 @@ StudUI.Palettes = {
 	White = { "F3F3F3", "B9B9B9", "676968" },
 	Rainbow = { "E34BDA", "E3FF1F", "48FFC4" },
 } :: { [string]: { string } }
+
+-- Couleur du halo de chaque palette.
+StudUI.Glows = {
+	Cyan = "55AAFF", Aqua = "55AAFF", Lime = "55FF00", Green = "55FF00", Purple = "FF00FF",
+	Orange = "FFAA00", Yellow = "FF5500", Red = "FF0000", Pink = "FF55FF", White = "FFFFFF", Rainbow = "FF55FF",
+} :: { [string]: string }
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
 	local object = Instance.new(className) :: any
@@ -113,16 +126,18 @@ local function studs(face: Frame, size: Vector2)
 	local layer = make("Frame", { Name = "Studs", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, face)
 	local columns = math.floor(size.X / theme.StudPitch)
 	local rows = math.floor(size.Y / theme.StudPitch)
-	local startX = (size.X - columns * theme.StudPitch) / 2
-	local startY = (size.Y - rows * theme.StudPitch) / 2
+	local startX = -columns * theme.StudPitch / 2
+	local startY = -rows * theme.StudPitch / 2
 	for column = 0, columns - 1 do
 		for row = 0, rows - 1 do
 			local stud = make("Frame", {
 				BackgroundColor3 = Color3.new(0, 0, 0),
 				BackgroundTransparency = 0.92,
 				BorderSizePixel = 0,
-				Position = UDim2.fromOffset(
+				Position = UDim2.new(
+					0.5,
 					math.floor(startX + column * theme.StudPitch + (theme.StudPitch - theme.StudSize) / 2),
+					0.5,
 					math.floor(startY + row * theme.StudPitch + (theme.StudPitch - theme.StudSize) / 2)
 				),
 				Size = UDim2.fromOffset(theme.StudSize, theme.StudSize),
@@ -159,27 +174,40 @@ local function overlay(face: Frame, name: string, rotation: number, points: { { 
 	return make("UIGradient", { Rotation = rotation, Transparency = NumberSequence.new(keys) }, frame)
 end
 
--- Reflet diagonal de gauche à droite, à intervalle aléatoire.
+-- Reflet diagonal de gauche à droite ; angle, durée et pause tirés au hasard.
 local function shine(face: Frame)
-	local gradient = overlay(face, "Shine", 20, {
-		{ 0, 1 }, { 0.38, 1 }, { 0.5, 0.3 }, { 0.62, 1 }, { 1, 1 },
+	local gradient = overlay(face, "Shine", 22, {
+		{ 0, 1 }, { 0.34, 1 }, { 0.5, 0.38 }, { 0.66, 1 }, { 1, 1 },
 	})
-	gradient.Offset = Vector2.new(-1, 0)
+	gradient.Offset = Vector2.new(-1.5, 0)
 	local random = Random.new()
 	local frame = gradient.Parent :: Frame
 	task.spawn(function()
-		while true do
-			task.wait(random:NextNumber(StudUI.Theme.ShineMinWait, StudUI.Theme.ShineMaxWait))
-			if not frame.Parent then
-				return
-			end
-			gradient.Offset = Vector2.new(-1, 0)
+		local theme = StudUI.Theme
+		task.wait(random:NextNumber(0.05, 0.9))
+		while frame.Parent do
+			gradient.Rotation = random:NextNumber(18, 28)
+			gradient.Offset = Vector2.new(-1.5, 0)
+			local time = random:NextNumber(theme.ShineMinTime, theme.ShineMaxTime)
 			TweenService:Create(
 				gradient,
-				TweenInfo.new(StudUI.Theme.ShineDuration, Enum.EasingStyle.Linear),
-				{ Offset = Vector2.new(1, 0) }
+				TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+				{ Offset = Vector2.new(1.5, 0) }
 			):Play()
+			task.wait(time + random:NextNumber(theme.ShineMinWait, theme.ShineMaxWait))
 		end
+	end)
+end
+
+-- Halo diffus. UIShadow est récent : le pcall évite une erreur s'il n'est pas disponible.
+function StudUI.Glow(target: GuiObject, color: Color3, transparency: number)
+	pcall(function()
+		make("UIShadow", {
+			Color = color,
+			Transparency = transparency,
+			BlurRadius = UDim.new(0, 20),
+			ZIndex = -1,
+		}, target)
 	end)
 end
 
@@ -193,9 +221,15 @@ function StudUI.Surface(root: GuiObject, size: Vector2, paletteName: string, ani
 		Name = "Face",
 		BackgroundColor3 = Color3.new(1, 1, 1),
 		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(1, 1),
+		ClipsDescendants = true,
 	}, root)
 	outline(face)
+	if StudUI.Theme.Glow then
+		StudUI.Glow(face, rgb(StudUI.Glows[paletteName] or "FFFFFF"), 0.5)
+	end
 	make("UIGradient", {
 		Rotation = 90,
 		Color = ColorSequence.new({
@@ -224,7 +258,7 @@ function StudUI.Label(parent: Instance, text: string, maxSize: number): TextLabe
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, -16, 0.85, 0),
+		Size = UDim2.fromScale(0.866, 0.76),
 		Font = StudUI.Theme.Font,
 		Text = text,
 		TextColor3 = Color3.new(1, 1, 1),
@@ -236,38 +270,117 @@ function StudUI.Label(parent: Instance, text: string, maxSize: number): TextLabe
 	return label
 end
 
--- Éclat au clic : deux vagues de 8 copies de l'icône, projetées en cercle.
+-- Éclat au clic : 9 copies de l'icône projetées autour du bouton, qui tournent puis s'effacent.
 function StudUI.Burst(origin: GuiObject, image: string, size: number)
-	local function wave(turn: number)
-		if not origin.Parent then
-			return
-		end
-		for index = 0, 7 do
-			local angle = index / 8 * math.pi * 2 + turn
-			local particle: ImageLabel = make("ImageLabel", {
-				BackgroundTransparency = 1,
-				Image = image,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(size * 0.28, size * 0.28),
-				ZIndex = 10,
-			}, origin)
-			local tween = TweenService:Create(
-				particle,
-				TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{
-					Position = UDim2.new(0.5, math.cos(angle) * size * 0.9, 0.5, math.sin(angle) * size * 0.9),
+	local random = Random.new()
+	for index = 1, 9 do
+		local angle = index / 9 * math.pi * 2 + random:NextNumber(-0.2, 0.2)
+		local distance = size * random:NextNumber(0.65, 1.3)
+		local side = math.clamp(size * 0.28, 14, 32) * random:NextNumber(0.7, 1.2)
+		local life = random:NextNumber(0.45, 0.65)
+		local particle: ImageLabel = make("ImageLabel", {
+			BackgroundTransparency = 1,
+			Image = image,
+			ScaleType = Enum.ScaleType.Fit,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(side, side),
+			Rotation = random:NextNumber(-25, 25),
+			ZIndex = 10,
+		}, origin)
+		TweenService:Create(particle, TweenInfo.new(life, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0.5, math.cos(angle) * distance, 0.5, math.sin(angle) * distance),
+			Rotation = particle.Rotation + random:NextNumber(-100, 100),
+		}):Play()
+		task.delay(life / 2, function()
+			if particle.Parent then
+				TweenService:Create(particle, TweenInfo.new(life / 2), {
 					ImageTransparency = 1,
-				}
-			)
-			tween.Completed:Once(function()
-				particle:Destroy()
-			end)
-			tween:Play()
+					Size = UDim2.fromOffset(side * 0.35, side * 0.35),
+				}):Play()
+			end
+		end)
+		task.delay(life + 0.1, function()
+			particle:Destroy()
+		end)
+	end
+end
+
+-- Ressort "gelée" sur la face : la zone cliquable ne bouge pas. Ne tourne que pendant le mouvement.
+local function jelly(button: GuiButton, face: Frame)
+	local theme = StudUI.Theme
+	local scale, speed = Vector2.one, Vector2.zero
+	local hovered, held = false, false
+	local connection: RBXScriptConnection? = nil
+
+	local function stop()
+		if connection then
+			connection:Disconnect()
+			connection = nil
 		end
 	end
-	wave(0)
-	task.delay(0.23, wave, math.pi / 8)
+
+	local function step(delta: number)
+		local rest = if hovered then theme.HoverScale else 1
+		local target = if held then theme.HeldScale else Vector2.new(rest, rest)
+		local damping = if hovered or held then theme.Damping else theme.ExitDamping
+		local remaining = math.min(delta, 0.1)
+		while remaining > 0 do
+			local h = math.min(remaining, 1 / 120)
+			speed += ((target - scale) * theme.Stiffness - speed * damping) * h
+			scale += speed * h
+			remaining -= h
+		end
+		if (scale - target).Magnitude < 0.001 and speed.Magnitude < 0.01 then
+			scale, speed = target, Vector2.zero
+			stop()
+		end
+		face.Size = UDim2.fromScale(scale.X, scale.Y)
+	end
+
+	local function wake()
+		if not connection and button.Parent then
+			connection = RunService.RenderStepped:Connect(step)
+		end
+	end
+
+	local function isPress(input: InputObject): boolean
+		local kind = input.UserInputType
+		return kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch
+	end
+
+	button.MouseEnter:Connect(function()
+		hovered = true
+		wake()
+	end)
+	button.MouseLeave:Connect(function()
+		hovered, held = false, false
+		wake()
+	end)
+	button.InputBegan:Connect(function(input)
+		if isPress(input) then
+			held = true
+			wake()
+		end
+	end)
+	local released = UserInputService.InputEnded:Connect(function(input)
+		if held and isPress(input) then
+			held = false
+			if input.UserInputType == Enum.UserInputType.Touch then
+				hovered = false
+			end
+			wake()
+		end
+	end)
+	button.Activated:Connect(function()
+		held = false
+		scale, speed = Vector2.new(1.16, 0.78), Vector2.new(-3.8, 5.8)
+		wake()
+	end)
+	button.Destroying:Connect(function()
+		released:Disconnect()
+		stop()
+	end)
 end
 
 export type ButtonOptions = {
@@ -308,32 +421,7 @@ function StudUI.Button(parent: Instance, options: ButtonOptions): TextButton
 	if options.Text then
 		StudUI.Label(face, options.Text, options.TextSize or math.floor(size.Y * 0.65))
 	end
-	local scale: UIScale = make("UIScale", {}, button)
-	local hovered = false
-	local function to(value: number, time: number)
-		TweenService:Create(scale, TweenInfo.new(time, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = value })
-			:Play()
-	end
-	button.MouseEnter:Connect(function()
-		hovered = true
-		to(StudUI.Theme.HoverScale, StudUI.Theme.HoverTime)
-	end)
-	button.MouseLeave:Connect(function()
-		hovered = false
-		to(1, StudUI.Theme.HoverTime)
-	end)
-	button.InputBegan:Connect(function(input)
-		local kind = input.UserInputType
-		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
-			to(0.92, 0.06)
-		end
-	end)
-	button.InputEnded:Connect(function(input)
-		local kind = input.UserInputType
-		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
-			to(if hovered and kind ~= Enum.UserInputType.Touch then StudUI.Theme.HoverScale else 1, StudUI.Theme.HoverTime)
-		end
-	end)
+	jelly(button, face)
 	button.Activated:Connect(function()
 		if icon then
 			StudUI.Burst(button, icon, math.min(size.X, size.Y))
@@ -362,7 +450,7 @@ function StudUI.Window(gui: ScreenGui, title: string, paletteName: string, size:
 	local body: Frame = make("Frame", {
 		Name = "Body",
 		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 0.7,
 		BorderSizePixel = 0,
 		Position = UDim2.fromOffset(20, 106),
 		Size = UDim2.fromOffset(total.X - 40, total.Y - 106),

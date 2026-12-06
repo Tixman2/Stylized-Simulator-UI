@@ -10,9 +10,12 @@ Kit Roblox (Luau) et skill Claude Code pour construire des interfaces « stud »
 | `src/StudUI.luau` | Surfaces à studs, boutons, reflets, éclats, fenêtres, mise à l'échelle |
 | `examples/hud_demo.client.luau` | HUD complet et fenêtre de réglages |
 | `docs/analyse-video.md` | Mesures : tailles, couleurs, animations |
+| `docs/analyse-modele.md` | Valeurs réelles lues dans le modèle |
 | `docs/regles-ui.md` | Règles de style, de mise en page et de performance |
 | `docs/references.md` | Sources |
 | `SKILL.md` | Instructions pour Claude Code |
+
+Les réglages d'animation (ressort, reflet, éclat, halo) reprennent les valeurs du modèle de LFT_Productions, réécrites dans le code de ce dépôt.
 
 ## Installation dans Studio
 1. ModuleScript `StudUI` dans `ReplicatedStorage` : coller `src/StudUI.luau`.
@@ -32,7 +35,7 @@ StudUI.Button(window.Body, {
 ```
 
 ## Limites
-- Icônes, sons et halo coloré non fournis. Passez vos propres images avec `Icon = "rbxassetid://..."`.
+- Icônes et sons non fournis. Passez vos propres images avec `Icon = "rbxassetid://..."`.
 - Studs dessinés avec beaucoup d'instances : renseignez `StudUI.Theme.StudImage` avec votre tuile.
 
 ## Crédit

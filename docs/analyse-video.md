@@ -34,7 +34,7 @@ Sous-titres tapés lettre par lettre et grosse main-curseur : ajouts de montage.
 - Studs **carrés** en relief (creux + arête claire en L, orientation alternée), environ 9 px, pas d'environ 17 px.
 - Rayures diagonales claires en surimpression.
 - Texte blanc arrondi, contour noir épais, majuscules.
-- Halo coloré diffus autour des éléments du HUD (non reproduit dans le kit).
+- Halo coloré diffus autour des éléments du HUD (`UIShadow` dans le modèle).
 - Corps de fenêtre noir translucide.
 
 ## Dégradés (haut, milieu, bas)
@@ -55,17 +55,16 @@ Sous-titres tapés lettre par lettre et grosse main-curseur : ajouts de montage.
 ## Animations
 | Effet | Mesure |
 |---|---|
-| Reflet sur bouton large | gauche vers droite, médiane 16 images (0,27 s), de 12 à 22 |
+| Reflet sur bouton large | gauche vers droite, médiane 16 images (0,27 s), de 12 à 22 (partie visible ; durée complète dans le modèle : 0,85 à 1,3 s) |
 | Intervalle entre reflets | médiane 206 images (3,4 s), de 152 à 286, décalé d'un bouton à l'autre |
-| Agrandissement (survol probable) | carré de 64 à 70-75 px, soit +10 à +17 % |
-| Éclat d'icône | l'icône se contracte, puis environ 8 copies miniatures partent en cercle ; 2e vague environ 0,23 s après |
+| Agrandissement | carré de 64 à 70-75 px. Corrigé par le modèle : survol 1,06-1,07 ; au-delà, rebond du clic |
+| Éclat d'icône | l'icône se contracte, puis des copies miniatures partent en cercle (9 par clic selon le modèle) |
 
-Le déclencheur de l'éclat (clic, minuterie) n'est pas déterminable avec certitude. Le kit le lance au clic.
+Déclencheur confirmé par le modèle : le clic.
 
 ## Icônes vues (non copiées)
 Roue, flèche haut, engrenage, patte, sac, capsule, flamme, curseur, cœur, code, flèche bas, main VIP,
 bulle, avance rapide, avatar, gemme, croix, cadeau, plus, billet, potion, étoile, moins, bouton rond.
 
 ## Modèle STUDUI
-https://create.roblox.com/store/asset/117492036145545/STUDUI : **non inspecté**. Pour le faire : sur PC, l'insérer dans
-Studio, clic droit puis « Save to File » en `.rbxmx`. Lire ses scripts avant de les exécuter.
+Voir [analyse-modele.md](analyse-modele.md).

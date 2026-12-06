@@ -2,7 +2,7 @@
 
 ## Style
 - Vidéo analysée : https://www.youtube.com/watch?v=LqMGUPWTJfc
-- Modèle associé (non inspecté) : https://create.roblox.com/store/asset/117492036145545/STUDUI
+- Modèle associé : https://create.roblox.com/store/asset/117492036145545/STUDUI
 - Tutoriel stud avec Figma (non visionné) : https://www.youtube.com/watch?v=gnIKtS3nUqo
 
 ## Documentation Roblox
