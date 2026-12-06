@@ -5,7 +5,7 @@
 - Référence : `docs/analyse-modele.md` (prioritaire) et `docs/analyse-video.md`.
 - État : code **jamais exécuté** dans Roblox Studio. Premier travail : le tester et corriger.
 - Règle : toujours les mêmes textures et effets, jamais la même structure sauf demande explicite (voir `SKILL.md`). Textes de l'UI en anglais.
-- Aucun asset tiers dans le dépôt. Textures : `tools/install_assets.luau` (jamais testé).
+- Seul asset tiers autorisé : `assets/icons/` (Free Icon Pack de @gvesster, voir `CREDITS.md`). Fonds à studs du modèle : jamais. Textures : `tools/install_assets.luau` (jamais testé).
 - IA : `SKILL.md` et `docs/effets.md`. Labo : `lab/index.html`, références : `python3 tools/render_refs.py`.
 
 ## Un peu important

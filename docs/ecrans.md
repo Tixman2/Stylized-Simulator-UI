@@ -1,7 +1,7 @@
 # Écrans de référence
 
-Schémas dans `refs/ecrans/` : dispositions originales, textes en anglais. Les blocs de couleur
-remplacent les textures (aucune image du pack dans ce dépôt). Chaque bloc porte le nom de la texture
+Schémas dans `refs/ecrans/` : dispositions originales, textes en anglais. Les icônes sont les vraies (`assets/icons/`, Free Icon Pack de @gvesster) ; les blocs de couleur
+remplacent les fonds à studs du modèle STUDUI, qui ne sont pas dans ce dépôt. Chaque bloc porte le nom de la texture
 à utiliser. Couleur d'un carré = rareté : WHITE, GREEN, BLUE, PURPLE, YELLOW, RAINBOW.
 
 Ce sont des **modèles de disposition** : en reprendre l'organisation pour le jeu de l'utilisateur,
