@@ -1,5 +1,5 @@
 --!strict
--- LocalScript dans StarterPlayerScripts. Nécessite StudUI et les textures (tools/install_assets.luau).
+-- LocalScript in StarterPlayerScripts. Needs StudUI and the textures (tools/install_assets.luau).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StudUI = require(ReplicatedStorage:WaitForChild("StudUI")) :: any

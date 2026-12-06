@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Télécharge chez vous les images du modèle STUDUI, comme références visuelles.
+"""Downloads the images of the STUDUI model to your machine, as visual references.
 
-    python3 tools/icones_locales.py chemin/vers/studui.rbxm [--liste]
+    python3 tools/download_refs.py path/to/studui.rbxm [--list]
 
-Lit les numéros d'images dans VOTRE fichier .rbxm (rien du modèle n'est exécuté), demande les images
-au service de vignettes de Roblox et les enregistre dans refs_locales/, à côté du fichier.
-Bibliothèque standard seulement. Les images appartiennent à leur auteur : ne les publiez pas.
+Reads the image ids in YOUR .rbxm file (nothing from the model is run), asks Roblox's thumbnail
+service for the images and saves them in local_refs/, next to the file.
+Standard library only. The images belong to their author: see assets/CREDITS.md before sharing them.
 """
 import json
 import re
@@ -51,18 +51,18 @@ def lz4_block(data, size):
         i += 2
         length = extend(token & 15) + 4
         if not 0 < offset <= len(out) or len(out) + length > size:
-            raise ValueError("fichier .rbxm abîmé")
+            raise ValueError("damaged .rbxm file")
         start = len(out) - offset
         for k in range(length):
             out.append(out[start + k])
     if len(out) != size:
-        raise ValueError("fichier .rbxm abîmé")
+        raise ValueError("damaged .rbxm file")
     return bytes(out)
 
 
 def chunks(data):
     if data[:8] != b"<roblox!":
-        raise ValueError("ce n'est pas un fichier .rbxm binaire")
+        raise ValueError("not a binary .rbxm file")
     pos = 32
     while pos + 16 <= len(data):
         name = data[pos:pos + 4].rstrip(b"\0").decode()
@@ -78,7 +78,7 @@ def chunks(data):
             try:
                 import zstandard
             except ImportError:
-                raise SystemExit("Ce fichier demande : pip install zstandard")
+                raise SystemExit("This file needs: pip install zstandard")
             yield name, zstandard.ZstdDecompressor().decompress(raw, max_output_size=size)
         else:
             yield name, lz4_block(raw, size)
@@ -91,7 +91,7 @@ class Reader:
     def take(self, n):
         out = self.data[self.pos:self.pos + n]
         if len(out) != n:
-            raise ValueError("bloc tronqué")
+            raise ValueError("truncated chunk")
         self.pos += n
         return out
 
@@ -101,7 +101,7 @@ class Reader:
     def text(self):
         return self.take(self.u32()).decode("utf-8", "replace")
 
-    def words(self, n):  # entiers entrelacés
+    def words(self, n):  # interleaved integers
         raw = self.take(n * 4)
         return [int.from_bytes(bytes(raw[i + k * n] for k in range(4)), "big") for i in range(n)]
 
@@ -157,8 +157,8 @@ def asset_id(text):
     return int(found.group(1)) if found else None
 
 
-def catalogue(items):
-    """Renvoie {nom de fichier: numéro d'image}."""
+def catalog(items):
+    """Returns {file name: image id}."""
     def children(item):
         return [items[i] for i in item["children"]]
 
@@ -166,7 +166,7 @@ def catalogue(items):
         for item in items.values():
             if item.get("Name") == name:
                 return children(item)
-        raise SystemExit(f"Structure inattendue : « {name} » introuvable. Est-ce bien STUDUI ?")
+        raise SystemExit(f"Unexpected structure: \"{name}\" not found. Is this really STUDUI?")
 
     found, wides = {}, []
     for button in folder("Button's"):
@@ -175,7 +175,7 @@ def catalogue(items):
         decal = next((c for c in children(button) if c.get("Name") == "IconImage"), None)
         if decal:
             key = button["Name"].upper().replace("'", "")
-            found[f"Icones_seules_{key}"] = asset_id(decal.get("Texture"))
+            found[f"IconOnly_{key}"] = asset_id(decal.get("Texture"))
             found[f"Icons_{key}"] = asset_id(button.get("Image"))
         elif button["Name"] == "ImageLabel":
             wides.append(button)
@@ -183,7 +183,7 @@ def catalogue(items):
             found[f"Squares_{button['Name'].upper()}"] = asset_id(button.get("Image"))
     wides.sort(key=lambda b: (round(b["Position"][1], 2), b["Position"][0]))
     if len(wides) != len(WIDE_NAMES):
-        raise SystemExit("Nombre de boutons larges inattendu : le modèle a changé.")
+        raise SystemExit("Unexpected number of wide buttons: the model has changed.")
     for name, button in zip(WIDE_NAMES, wides):
         found[f"Wides_{name}"] = asset_id(button.get("Image"))
     for frame in folder("Frames"):
@@ -226,28 +226,28 @@ def locate():
             for path in sorted(folder.glob("*.rbxm")):
                 if "studui" in path.name.lower():
                     return path
-    raise SystemExit("Fichier .rbxm introuvable : donnez son chemin en argument.")
+    raise SystemExit(".rbxm file not found: pass its path as an argument.")
 
 
 def main():
-    arguments = [a for a in sys.argv[1:] if a != "--liste"]
-    say("Démarrage. Recherche du fichier .rbxm...")
+    arguments = [a for a in sys.argv[1:] if a != "--list"]
+    say("Starting. Looking for the .rbxm file...")
     model = Path(arguments[0]) if arguments else locate()
-    say("Lecture de", model)
-    found = catalogue(load(model))
-    say(len(found), "images trouvées dans le fichier.")
-    if "--liste" in sys.argv:
+    say("Reading", model)
+    found = catalog(load(model))
+    say(len(found), "images found in the file.")
+    if "--list" in sys.argv:
         print("\n".join(sorted(found)))
         print(len(found), "images")
         return
-    out = model.resolve().parent / "refs_locales"
+    out = model.resolve().parent / "local_refs"
     out.mkdir(exist_ok=True)
-    say("Demande des adresses à Roblox (jusqu'à une minute)...")
+    say("Asking Roblox for the image addresses (up to a minute)...")
     try:
         urls = image_urls(set(found.values()))
     except (OSError, ValueError, KeyError) as error:
-        raise SystemExit(f"Roblox ne répond pas comme prévu : {error!r}")
-    say(len(urls), "adresses reçues. Téléchargement...")
+        raise SystemExit(f"Roblox did not answer as expected: {error!r}")
+    say(len(urls), "addresses received. Downloading...")
     saved, failed = [], []
     for index, (name, number) in enumerate(sorted(found.items()), 1):
         say(f"{index}/{len(found)} {name}")
@@ -258,21 +258,21 @@ def main():
             try:
                 data = get(url)
             except OSError as error:
-                say("  échec :", error)
+                say("  failed:", error)
         if data.startswith(b"\x89PNG"):
             (out / f"{name}.png").write_bytes(data)
             saved.append(name)
         else:
             failed.append(name)
     cards = "".join(f'<figure><img src="{n}.png" alt=""><figcaption>{n}</figcaption></figure>' for n in saved)
-    (out / "catalogue.html").write_text(
+    (out / "catalog.html").write_text(
         '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         "<style>body{background:#14122a;color:#fff;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:8px}"
         "figure{margin:0;width:140px;text-align:center;word-break:break-all}img{width:100%}</style>" + cards,
         encoding="utf-8")
-    say(f"TERMINÉ : {len(saved)} images enregistrées dans {out}")
+    say(f"DONE: {len(saved)} images saved in {out}")
     if failed:
-        say("Non récupérées :", ", ".join(failed))
+        say("Not downloaded:", ", ".join(failed))
 
 
 if __name__ == "__main__":

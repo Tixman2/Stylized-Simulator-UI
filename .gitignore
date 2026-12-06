@@ -6,5 +6,5 @@
 *.mov
 *.webm
 frames/
-refs_locales/
+local_refs/
 __pycache__/

@@ -1,13 +1,13 @@
 --!strict
--- LocalScript dans StarterPlayerScripts. StudUI : ModuleScript dans ReplicatedStorage.
--- Reproduit la disposition de l'écran de la référence (HUD + fenêtre de réglages), sans ses images.
+-- LocalScript in StarterPlayerScripts. StudUI: ModuleScript in ReplicatedStorage.
+-- Buttons drawn in code, no textures needed. Layout close to the reference video (HUD + settings window).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StudUI = require(ReplicatedStorage:WaitForChild("StudUI")) :: any
 
 local gui = StudUI.ScreenGui(Players.LocalPlayer:WaitForChild("PlayerGui"), "StudHUD")
 
--- Barre du haut
+-- Top bar
 local top = StudUI.Anchor(gui, Vector2.new(0.5, 0), Vector2.new(540, 90))
 local function tab(text: string, x: number, y: number, size: Vector2, palette: string)
 	StudUI.Button(top, {
@@ -45,13 +45,13 @@ local function toggleSettings()
 	end
 end
 
--- Colonne de gauche : grille 2x3 + compteur
+-- Left column: 2x3 grid + counter
 local left = StudUI.Anchor(gui, Vector2.new(0, 0.5), Vector2.new(220, 320))
 local grid = { "Cyan", "Cyan", "Lime", "Red", "Orange", "Rainbow" }
 local glyphs = { "◎", "▲", "➤", "▣", "#", "★" }
 for index, palette in grid do
 	StudUI.Button(left, {
-		Text = glyphs[index], -- remplacez par Icon = "rbxassetid://..." (vos images)
+		Text = glyphs[index], -- or Icon = "rbxassetid://..." (your images)
 		Palette = palette,
 		Size = Vector2.new(64, 64),
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -60,7 +60,7 @@ for index, palette in grid do
 end
 StudUI.Button(left, { Text = "$ 1000", Palette = "Aqua", Size = Vector2.new(188, 72), Position = UDim2.fromOffset(15, 244) })
 
--- Colonne de droite
+-- Right column
 local right = StudUI.Anchor(gui, Vector2.new(1, 0.5), Vector2.new(100, 240))
 for index, palette in { "Rainbow", "Purple", "Orange" } do
 	StudUI.Button(right, {

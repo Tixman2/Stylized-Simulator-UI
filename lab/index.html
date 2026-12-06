@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,13 +19,13 @@
 <body>
 <main>
   <h1>StudUI Lab</h1>
-  <p>Touchez les boutons. Simulation en JavaScript des réglages du kit : ce n'est pas le rendu de Roblox.</p>
-  <canvas id="stage" width="720" height="440" aria-label="Boutons de démonstration"></canvas>
+  <p>Tap the buttons. A JavaScript simulation of the kit's settings, not Roblox rendering.</p>
+  <canvas id="stage" width="720" height="440" aria-label="Demo buttons"></canvas>
   <fieldset>
-    <legend>Ressort du bouton à icône</legend>
-    <label>Raideur <input id="k" type="range" min="100" max="600" value="300"><output></output></label>
-    <label>Amortissement <input id="d" type="range" min="6" max="50" value="20"><output></output></label>
-    <label>Survol <input id="hover" type="range" min="100" max="130" value="106"><output></output></label>
+    <legend>Icon button spring</legend>
+    <label>Stiffness <input id="k" type="range" min="100" max="600" value="300"><output></output></label>
+    <label>Damping <input id="d" type="range" min="6" max="50" value="20"><output></output></label>
+    <label>Hover <input id="hover" type="range" min="100" max="130" value="106"><output></output></label>
   </fieldset>
   <pre id="code"></pre>
 </main>
@@ -96,7 +96,7 @@ function shape(c, kind, r) {
   c.fillStyle = "#fff"; c.fill();
 }
 
-// Surface à studs dessinée dans un calque, puis posée à l'échelle voulue.
+// Stud surface drawn on a layer, then placed at the wanted scale.
 function face(w, h, color) {
   const layer = document.createElement("canvas"); layer.width = w; layer.height = h;
   const c = layer.getContext("2d"), stops = COLORS[color];
@@ -117,7 +117,7 @@ function face(w, h, color) {
   return layer;
 }
 
-// Bande lumineuse inclinée ; offset va de -1.5 à 1.5 comme UIGradient.Offset.
+// Tilted light band; offset goes from -1.5 to 1.5 like UIGradient.Offset.
 function sweep(c, w, h, angle, offset, alpha, half) {
   const a = angle * Math.PI / 180, dx = Math.cos(a) * w, dy = Math.sin(a) * w;
   const cx = w / 2 + offset * w, cy = h / 2;
@@ -195,7 +195,7 @@ function idleLight(button, now, index) {
   }
 }
 
-// Rendu déterministe pour les références : un effet seul, à l'instant t.
+// Deterministic render for the references: one effect alone, at time t.
 function still(name, t) {
   const canvas = document.createElement("canvas"); canvas.width = 340; canvas.height = 260;
   const c = canvas.getContext("2d"); c.fillStyle = "#1d1a3a"; c.fillRect(0, 0, 340, 260);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Génère refs/ à partir du labo (lab/index.html) avec un navigateur sans écran.
+"""Renders refs/ from the lab (lab/index.html) in a headless browser.
 
-Prérequis : pip install playwright pillow && playwright install chromium
+Requires: pip install playwright pillow && playwright install chromium
 """
 import base64
 import io
@@ -43,11 +43,11 @@ def main():
                 sheet.paste(frame, (index % 4 * width, index // 4 * height))
             sheet.save(out / f"{name}.png", optimize=True)
         data = {
-            "source": "Simulation de lab/index.html, pas une capture de Roblox.",
-            "parametres": page.evaluate("window.lab.params"),
-            "courbes_clic_[t,x,y]": {n: page.evaluate("n => window.lab.curve(n)", n) for n in ("jelly", "pop")},
+            "source": "Simulation from lab/index.html, not a Roblox capture.",
+            "parameters": page.evaluate("window.lab.params"),
+            "click_curves_[t,x,y]": {n: page.evaluate("n => window.lab.curve(n)", n) for n in ("jelly", "pop")},
         }
-        (out / "effets.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
+        (out / "effects.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
         page.set_viewport_size({"width": 390, "height": 844})
         page.reload()
         page.wait_for_timeout(500)
@@ -57,8 +57,8 @@ def main():
         page.screenshot(path="/tmp/lab_phone.png", full_page=True)
         browser.close()
     if errors:
-        raise SystemExit("Erreurs dans le labo : " + "; ".join(errors))
-    print("refs/ généré")
+        raise SystemExit("Errors in the lab: " + "; ".join(errors))
+    print("refs/ rendered")
 
 
 if __name__ == "__main__":

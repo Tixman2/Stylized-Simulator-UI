@@ -1,15 +1,15 @@
--- Installe dans ReplicatedStorage.StudAssets les textures du modèle public STUDUI (LFT_Productions) :
+-- Installs the textures of the public STUDUI model (LFT_Productions) into ReplicatedStorage.StudAssets:
 -- https://create.roblox.com/store/asset/117492036145545/STUDUI
--- À lancer en mode édition : barre de commande de Studio, ou outil execute_luau du MCP Studio.
--- Le modèle n'est pas ajouté au jeu : ses propriétés sont lues, puis des objets neufs sont créés.
--- Ses scripts ne sont ni copiés ni exécutés. NON TESTÉ.
+-- Run in edit mode: Studio command bar, or the execute_luau tool of the Studio MCP server.
+-- The model is not added to the game: its properties are read, then new objects are created.
+-- Its scripts are neither copied nor run. NOT TESTED.
 local MODEL_ID = 117492036145545
 local DESIGN = Vector2.new(1280, 720)
 local WIDE_NAMES = { "CYAN", "PURPLE", "YELLOW", "RED", "PINK", "WHITE", "RAINBOW", "GREEN" } -- ordre de lecture
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
--- 1. Source : une copie déjà insérée, sinon téléchargement depuis Roblox
+-- 1. Source: a copy already inserted, otherwise download from Roblox
 local source, downloaded = nil, nil
 for _, place in { workspace, game:GetService("StarterGui"), ReplicatedStorage, game:GetService("ServerStorage") } do
 	local found = place:FindFirstChild("Button's", true)
@@ -24,15 +24,15 @@ if not source then
 	local ok, result = pcall(function()
 		return game:GetObjects("rbxassetid://" .. MODEL_ID)
 	end)
-	assert(ok and result[1], "Téléchargement refusé : insérez STUDUI depuis la Toolbox puis relancez. " .. tostring(result))
+	assert(ok and result[1], "Download refused: insert STUDUI from the Toolbox, then run again. " .. tostring(result))
 	source, downloaded = result[1], result
 end
 
 local buttons = source:FindFirstChild("Button's", true)
 local frames = source:FindFirstChild("Frames", true)
-assert(buttons and frames, "Structure inattendue : le modèle a changé.")
+assert(buttons and frames, "Unexpected structure: the model has changed.")
 
--- 2. Couleurs des halos, par image
+-- 2. Glow colors, by image
 local glows = {}
 for _, item in source:GetDescendants() do
 	local parent = item.Parent
@@ -41,10 +41,10 @@ for _, item in source:GetDescendants() do
 	end
 end
 
--- 3. Dossier de sortie
+-- 3. Output folder
 local old = ReplicatedStorage:FindFirstChild("StudAssets")
 if old then
-	assert(old:GetAttribute("InstalledByStudUI"), "Un dossier StudAssets qui n'est pas le nôtre existe déjà.")
+	assert(old:GetAttribute("InstalledByStudUI"), "A StudAssets folder that is not ours already exists.")
 	old:Destroy()
 end
 local output = Instance.new("Folder")
@@ -78,7 +78,7 @@ local function pixels(object)
 	return Vector2.new(math.round(object.Size.X.Scale * DESIGN.X), math.round(object.Size.Y.Scale * DESIGN.Y))
 end
 
--- 4. Boutons
+-- 4. Buttons
 local wides = {}
 for _, button in buttons:GetChildren() do
 	if button:IsA("ImageButton") then
@@ -93,7 +93,7 @@ for _, button in buttons:GetChildren() do
 		end
 	end
 end
-assert(#wides == #WIDE_NAMES, "Nombre de boutons larges inattendu : le modèle a changé.")
+assert(#wides == #WIDE_NAMES, "Unexpected number of wide buttons: the model has changed.")
 table.sort(wides, function(a, b)
 	if math.abs(a.Position.Y.Scale - b.Position.Y.Scale) > 0.01 then
 		return a.Position.Y.Scale < b.Position.Y.Scale
@@ -104,7 +104,7 @@ for index, button in wides do
 	add("Wides", WIDE_NAMES[index], button, pixels(button))
 end
 
--- 5. Fenêtres
+-- 5. Windows
 for _, frame in frames:GetChildren() do
 	if frame:IsA("ImageLabel") then
 		local width = math.round(frame.Size.X.Scale * DESIGN.X)
@@ -115,7 +115,7 @@ for _, frame in frames:GetChildren() do
 	end
 end
 
--- 6. Son : son identifiant est lu dans le texte d'un script, sans l'exécuter
+-- 6. Sound: its id is read from a script's text, without running it
 pcall(function()
 	for _, item in source:GetDescendants() do
 		if item:IsA("LocalScript") then
@@ -134,6 +134,6 @@ if downloaded then
 		item:Destroy()
 	end
 end
-print(("StudAssets installé : %d icônes, %d carrés, %d larges, %d fenêtres"):format(
+print(("StudAssets installed: %d icons, %d squares, %d wides, %d windows"):format(
 	counts.Icons or 0, counts.Squares or 0, counts.Wides or 0, counts.Windows or 0
 ))

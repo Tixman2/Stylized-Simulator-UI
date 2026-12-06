@@ -1,4 +1,4 @@
-# Pour les agents IA
+# For AI agents
 
-Lire `SKILL.md`, puis `docs/effets.md`. Ne pas écrire dans ce dépôt d'identifiants d'images,
-de fichiers ou de code du modèle tiers : les textures s'installent avec `tools/install_assets.luau`.
+Read `SKILL.md`, then `docs/effects.md` and `docs/screens.md`.
+Third-party images and scripts are only allowed where `assets/CREDITS.md` says so.

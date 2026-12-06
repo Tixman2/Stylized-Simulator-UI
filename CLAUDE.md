@@ -1,14 +1,17 @@
-# Contexte du projet
+# Project context
 
 ## Important
-- Kit d'UI Roblox style stud de simulateur : `src/StudUI.luau`, démo `examples/hud_demo.client.luau`.
-- Référence : `docs/analyse-modele.md` (prioritaire) et `docs/analyse-video.md`.
-- État : code **jamais exécuté** dans Roblox Studio. Premier travail : le tester et corriger.
-- Règle : toujours les mêmes textures et effets, jamais la même structure sauf demande explicite (voir `SKILL.md`). Textes de l'UI en anglais.
-- Images tierces autorisées : `assets/textures/` (LFT_Productions, accord du 6/12/2026) et `assets/icons/` (@gvesster). Voir `assets/CREDITS.md`. Textures : `tools/install_assets.luau` (jamais testé).
-- IA : `SKILL.md` et `docs/effets.md`. Labo : `lab/index.html`, références : `python3 tools/render_refs.py`.
+- Roblox stud simulator UI kit: `src/StudUI.luau`. Examples in `examples/`.
+- Reference: `docs/model-analysis.md` (first) and `docs/video-analysis.md`.
+- Status: code **never run** in Roblox Studio. First job: test it and fix it.
+- Rule: always the same textures and effects, never the same structure unless asked (see `SKILL.md`). UI text in English.
+- The whole repo is in English.
+- Third-party files: `assets/textures/` and `vendor/lft_productions/` (LFT_Productions, permission 2026-12-06),
+  `assets/icons/` (@gvesster). See `assets/CREDITS.md`. Textures in Studio: `tools/install_assets.luau` (never run).
+- For AIs: `SKILL.md`, `docs/effects.md`, `docs/screens.md`.
 
-## Un peu important
-- Le labo est une simulation JavaScript : garder ses réglages identiques à `StudUI.Theme`.
-- Ne pas committer le `.rbxm` ni ses scripts (accord limité aux images).
-- Studs dessinés coûteux en instances : prévoir `Theme.StudImage`.
+## Somewhat important
+- The lab (`lab/index.html`) is a JavaScript simulation: keep its values equal to `StudUI.Motions`.
+- Never commit the `.rbxm` file.
+- Drawn studs cost many instances: plan for `Theme.StudImage`.
+- The permission screenshot from LFT_Productions is still missing from `assets/CREDITS.md`.

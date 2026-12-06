@@ -1,19 +1,19 @@
 --!strict
--- LocalScript dans StarterPlayerScripts. Nécessite StudUI et les textures (tools/install_assets.luau).
--- Boutique à onglets. Couleur du carré = rareté. Prix en rouge quand les gemmes manquent.
--- Gemmes et prix sont des exemples : le serveur doit décider de chaque achat.
+-- LocalScript in StarterPlayerScripts. Needs StudUI and the textures (tools/install_assets.luau).
+-- Shop with tabs. Square color = rarity. Price turns red when the player lacks gems.
+-- Gems and prices are examples: the server must decide every purchase.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StudUI = require(ReplicatedStorage:WaitForChild("StudUI")) :: any
 ReplicatedStorage:WaitForChild("StudAssets")
 
-local GEMS = 1250 -- à remplacer par la valeur envoyée par le serveur
+local GEMS = 1250 -- replace with the value sent by the server
 local CENTER = Vector2.new(0.5, 0.5)
 
 type Item = { icon: string, name: string, price: number, rarity: string }
 type Tab = { name: string, color: string, items: { Item } }
 
--- Rareté : WHITE commun, GREEN peu commun, BLUE rare, PURPLE épique, YELLOW légendaire, RAINBOW mythique.
+-- Rarity: WHITE common, GREEN uncommon, BLUE rare, PURPLE epic, YELLOW legendary, RAINBOW mythic.
 local TABS: { Tab } = {
 	{ name = "BOOSTS", color = "CYAN", items = {
 		{ icon = "POTION", name = "x2 GEMS", price = 150, rarity = "GREEN" },
@@ -143,7 +143,7 @@ local function toggleShop()
 	fill(shop.Body, 1)
 end
 
--- Menu vertical à gauche
+-- Vertical menu on the left
 local menu = StudUI.Anchor(gui, Vector2.new(0, 0.5), Vector2.new(120, 360))
 for index, name in { "SHOP", "PET", "REBIRTH", "SETTINGS" } do
 	StudUI.AssetButton(menu, {
@@ -155,7 +155,7 @@ for index, name in { "SHOP", "PET", "REBIRTH", "SETTINGS" } do
 	})
 end
 
--- Gemmes en haut à gauche, avec bouton pour en acheter
+-- Gems at the top left, with a button to buy more
 local wallet = StudUI.Anchor(gui, Vector2.new(0, 0), Vector2.new(290, 84))
 local counter = StudUI.AssetButton(wallet, {
 	Asset = "Wides/CYAN",

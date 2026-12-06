@@ -1,7 +1,7 @@
 --!strict
--- StudUI : interface "stud" de simulateur pour Roblox. Client uniquement.
--- Valeurs tirées d'une vidéo (docs/analyse-video.md) et du modèle de référence (docs/analyse-modele.md).
--- Aucun asset tiers dans ce fichier. Les textures optionnelles sont installées par tools/install_assets.luau.
+-- StudUI: stud-style simulator UI for Roblox. Client only.
+-- Values come from the reference video (docs/video-analysis.md) and model (docs/model-analysis.md).
+-- Textures are installed in ReplicatedStorage.StudAssets by tools/install_assets.luau.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -22,33 +22,69 @@ StudUI.Theme = {
 	Design = Vector2.new(1280, 720),
 	StudPitch = 17,
 	StudSize = 9,
-	StudImage = "", -- "rbxassetid://..." : tuile dont vous avez les droits (bien moins d'instances)
+	StudImage = "", -- "rbxassetid://...": a tile you own (far fewer instances)
 	Stripes = true,
 	ShineMinTime = 0.85,
 	ShineMaxTime = 1.3,
 	ShineMinWait = 1.5,
 	ShineMaxWait = 3.5,
-	HoverScale = 1.06,
-	HeldScale = Vector2.new(1.12, 0.82), -- écrasement tant que le bouton est enfoncé
-	Stiffness = 300,
-	Damping = 20,
-	ExitDamping = 36, -- retour sans rebond quand la souris sort
 	Glow = true,
-	SoundId = "", -- sinon : son relevé par l'installateur, s'il y en a un
-	-- Profil "Pop" (carrés vierges) : gonflement puis flash arc-en-ciel
-	Pop = {
-		HoverScale = 1.07,
-		HeldScale = Vector2.new(1.08, 0.88),
-		Stiffness = 260,
-		Damping = 22,
-		ExitDamping = 36,
-		ClickScale = Vector2.new(1.18, 1.18),
-		ClickSpeed = Vector2.new(-1.8, -1.8),
-		Flash = 0.65,
-	},
+	SoundId = "", -- empty: use the sound found by the installer, if any
 }
 
--- Haut, milieu, bas de chaque dégradé.
+-- Spring motion of a button. Scales are relative to the resting size.
+export type Motion = {
+	Hover: Vector2,
+	Held: Vector2, -- squash while pressed
+	Stiffness: number,
+	Damping: number,
+	ExitDamping: number, -- return without bounce when the pointer leaves
+	Click: Vector2, -- scale applied on click, then the spring brings it back
+	ClickSpeed: Vector2,
+	Rainbow: number?, -- seconds of rainbow tint after a click
+	Fade: number?, -- seconds of a short transparency flash after a click
+	Echo: Vector2?, -- second, smaller bounce 0.16 s after the click
+}
+
+local HELD = Vector2.new(1.08, 0.88)
+
+-- "Jelly": icon buttons and drawn buttons. One motion per blank square color.
+StudUI.Motions = {
+	Jelly = {
+		Hover = Vector2.new(1.06, 1.06), Held = Vector2.new(1.12, 0.82), Stiffness = 300, Damping = 20,
+		ExitDamping = 36, Click = Vector2.new(1.16, 0.78), ClickSpeed = Vector2.new(-3.8, 5.8),
+	},
+	BLUE = { -- wide squash
+		Hover = Vector2.new(1.08, 1.02), Held = HELD, Stiffness = 220, Damping = 22, ExitDamping = 36,
+		Click = Vector2.new(1.25, 0.9), ClickSpeed = Vector2.new(-2.4, 1.5),
+	},
+	GREEN = { -- tall stretch
+		Hover = Vector2.new(1.03, 1.09), Held = HELD, Stiffness = 270, Damping = 19, ExitDamping = 36,
+		Click = Vector2.new(0.85, 1.24), ClickSpeed = Vector2.new(2.5, -3.4),
+	},
+	YELLOW = { -- quick double pop
+		Hover = Vector2.new(1.08, 1.08), Held = HELD, Stiffness = 420, Damping = 24, ExitDamping = 41,
+		Click = Vector2.new(1.13, 1.13), ClickSpeed = Vector2.new(1.5, 1.5), Echo = Vector2.new(1.09, 1.09),
+	},
+	PURPLE = { -- slow shrink and swell
+		Hover = Vector2.new(1.05, 1.05), Held = HELD, Stiffness = 145, Damping = 18, ExitDamping = 36,
+		Click = Vector2.new(0.9, 0.9), ClickSpeed = Vector2.new(1.8, 1.8),
+	},
+	RAINBOW = { -- swell and rainbow flash
+		Hover = Vector2.new(1.07, 1.07), Held = HELD, Stiffness = 260, Damping = 22, ExitDamping = 36,
+		Click = Vector2.new(1.18, 1.18), ClickSpeed = Vector2.new(-1.8, -1.8), Rainbow = 0.65,
+	},
+	RED = { -- hard squash
+		Hover = Vector2.new(1.04, 1.04), Held = HELD, Stiffness = 480, Damping = 26, ExitDamping = 43.8,
+		Click = Vector2.new(1.25, 0.7), ClickSpeed = Vector2.new(-4, 5),
+	},
+	WHITE = { -- soft pop and fade flash
+		Hover = Vector2.new(1.035, 1.035), Held = HELD, Stiffness = 380, Damping = 30, ExitDamping = 39,
+		Click = Vector2.new(1.1, 1.1), ClickSpeed = Vector2.new(-1, -1), Fade = 0.22,
+	},
+} :: { [string]: Motion }
+
+-- Top, middle and bottom of each gradient (drawn buttons).
 StudUI.Palettes = {
 	Cyan = { "29FAF6", "16C4F7", "1488EC" },
 	Aqua = { "1DBEF0", "17F1E6", "1DFFCA" },
@@ -63,7 +99,7 @@ StudUI.Palettes = {
 	Rainbow = { "E34BDA", "E3FF1F", "48FFC4" },
 } :: { [string]: { string } }
 
--- Couleur du halo de chaque palette.
+-- Glow color of each palette.
 StudUI.Glows = {
 	Cyan = "55AAFF", Aqua = "55AAFF", Lime = "55FF00", Green = "55FF00", Purple = "FF00FF",
 	Orange = "FFAA00", Yellow = "FF5500", Red = "FF0000", Pink = "FF55FF", White = "FFFFFF", Rainbow = "FF55FF",
@@ -96,7 +132,7 @@ function StudUI.ScreenGui(parent: Instance, name: string): ScreenGui
 	}, parent)
 end
 
--- Conteneur plein écran en 1280x720, mis à l'échelle et ancré. anchor : (0,0.5) = bord gauche, etc.
+-- Container laid out at 1280x720, scaled and anchored. anchor: (0, 0.5) = left edge, etc.
 function StudUI.Anchor(gui: ScreenGui, anchor: Vector2, size: Vector2): Frame
 	local root: Frame = make("Frame", {
 		BackgroundTransparency = 1,
@@ -123,7 +159,7 @@ function StudUI.BindScale(root: GuiObject)
 	update()
 end
 
--- Studs carrés en relief : creux sombre + arête claire, orientation alternée.
+-- Raised square studs: dark hollow and light edge, alternating orientation.
 local function studs(face: Frame, size: Vector2)
 	local theme = StudUI.Theme
 	if theme.StudImage ~= "" then
@@ -188,7 +224,7 @@ local function overlay(face: GuiObject, name: string, rotation: number, points: 
 	return make("UIGradient", { Rotation = rotation, Transparency = NumberSequence.new(keys) }, frame)
 end
 
--- Reflet diagonal de gauche à droite ; angle, durée et pause tirés au hasard.
+-- Diagonal sweep from left to right; random angle, duration and pause.
 local function shine(face: GuiObject, inset: number?)
 	local gradient = overlay(face, "Shine", 22, {
 		{ 0, 1 }, { 0.34, 1 }, { 0.5, 0.38 }, { 0.66, 1 }, { 1, 1 },
@@ -219,7 +255,7 @@ local function shine(face: GuiObject, inset: number?)
 	end)
 end
 
--- Lueur en boucle sur une image : copie translucide balayée en 1 s, puis 2 s de pause.
+-- Looping gleam on an image: translucent copy swept in 1 s, then a 2 s pause.
 local function gleam(face: ImageLabel)
 	local copy: ImageLabel = make("ImageLabel", {
 		Name = "Gleam",
@@ -274,7 +310,7 @@ local function playSound(pitch: number, volume: number)
 	end)
 end
 
--- Halo diffus. UIShadow est récent : le pcall évite une erreur s'il n'est pas disponible.
+-- Soft glow. UIShadow is recent: pcall avoids an error where it is not available.
 function StudUI.Glow(target: GuiObject, color: Color3, transparency: number)
 	pcall(function()
 		make("UIShadow", {
@@ -286,10 +322,10 @@ function StudUI.Glow(target: GuiObject, color: Color3, transparency: number)
 	end)
 end
 
--- Habille un objet : contour fin, dégradé trois tons, rayures, studs, reflet.
+-- Dresses an object: thin outline, three-tone gradient, stripes, studs, shine.
 function StudUI.Surface(root: GuiObject, size: Vector2, paletteName: string, animated: boolean): Frame
 	local colors = StudUI.Palettes[paletteName]
-	assert(colors, "StudUI: palette inconnue " .. paletteName)
+	assert(colors, "StudUI: unknown palette " .. paletteName)
 	root.BackgroundTransparency = 1
 	root.BorderSizePixel = 0
 	local face: Frame = make("Frame", {
@@ -326,7 +362,7 @@ function StudUI.Surface(root: GuiObject, size: Vector2, paletteName: string, ani
 	return face
 end
 
--- Texte blanc à contour noir épais, ajusté à la place disponible.
+-- White text with a thick black outline, scaled to the available space.
 function StudUI.Label(parent: Instance, text: string, maxSize: number): TextLabel
 	local label: TextLabel = make("TextLabel", {
 		Name = "Label",
@@ -345,7 +381,7 @@ function StudUI.Label(parent: Instance, text: string, maxSize: number): TextLabe
 	return label
 end
 
--- Éclat au clic : 9 copies de l'icône projetées autour du bouton, qui tournent puis s'effacent.
+-- Click burst: 9 copies of the icon thrown around the button, spinning, then fading.
 function StudUI.Burst(origin: GuiObject, image: string, size: number)
 	local random = Random.new()
 	for index = 1, 9 do
@@ -381,15 +417,13 @@ function StudUI.Burst(origin: GuiObject, image: string, size: number)
 	end
 end
 
--- Ressort "gelée" sur la face : la zone cliquable ne bouge pas. Ne tourne que pendant le mouvement.
-local function jelly(button: GuiButton, face: GuiObject, pop: boolean?)
-	local theme: any = if pop then StudUI.Theme.Pop else StudUI.Theme
-	local clickScale: Vector2 = if pop then theme.ClickScale else Vector2.new(1.16, 0.78)
-	local clickSpeed: Vector2 = if pop then theme.ClickSpeed else Vector2.new(-3.8, 5.8)
-	local tint = if face:IsA("ImageLabel") then "ImageColor3" else "BackgroundColor3"
-	local flashUntil = 0
+-- Spring on the face; the clickable area does not move. Runs only while something moves.
+local function animate(button: GuiButton, face: GuiObject, motion: Motion)
+	local image: ImageLabel? = if face:IsA("ImageLabel") then face :: ImageLabel else nil
+	local baseTransparency = if image then image.ImageTransparency else 0
 	local scale, speed = Vector2.one, Vector2.zero
 	local hovered, held = false, false
+	local rainbowUntil, fadeUntil, clicks = 0, 0, 0
 	local connection: RBXScriptConnection? = nil
 
 	local function stop()
@@ -400,21 +434,26 @@ local function jelly(button: GuiButton, face: GuiObject, pop: boolean?)
 	end
 
 	local function step(delta: number)
-		local rest = if hovered then theme.HoverScale else 1
-		local target = if held then theme.HeldScale else Vector2.new(rest, rest)
-		local damping = if hovered or held then theme.Damping else theme.ExitDamping
+		local target = if held then motion.Held elseif hovered then motion.Hover else Vector2.one
+		local damping = if hovered or held then motion.Damping else motion.ExitDamping
 		local remaining = math.min(delta, 0.1)
 		while remaining > 0 do
 			local h = math.min(remaining, 1 / 120)
-			speed += ((target - scale) * theme.Stiffness - speed * damping) * h
+			speed += ((target - scale) * motion.Stiffness - speed * damping) * h
 			scale += speed * h
 			remaining -= h
 		end
-		local flashing = os.clock() < flashUntil
-		if pop then
-			(face :: any)[tint] = if flashing then Color3.fromHSV((os.clock() * 2) % 1, 0.32, 1) else Color3.new(1, 1, 1)
+		local now = os.clock()
+		local busy = now < rainbowUntil or now < fadeUntil
+		if image then
+			if motion.Rainbow then
+				image.ImageColor3 = if now < rainbowUntil then Color3.fromHSV((now * 2) % 1, 0.32, 1) else Color3.new(1, 1, 1)
+			end
+			if motion.Fade then
+				image.ImageTransparency = baseTransparency + math.max(0, (fadeUntil - now) / motion.Fade) * 0.28
+			end
 		end
-		if not flashing and (scale - target).Magnitude < 0.001 and speed.Magnitude < 0.01 then
+		if not busy and (scale - target).Magnitude < 0.001 and speed.Magnitude < 0.01 then
 			scale, speed = target, Vector2.zero
 			stop()
 		end
@@ -458,9 +497,24 @@ local function jelly(button: GuiButton, face: GuiObject, pop: boolean?)
 	end)
 	button.Activated:Connect(function()
 		held = false
-		scale, speed = clickScale, clickSpeed
-		if pop then
-			flashUntil = os.clock() + theme.Flash
+		clicks += 1
+		scale, speed = motion.Click, motion.ClickSpeed
+		local now = os.clock()
+		if motion.Rainbow then
+			rainbowUntil = now + motion.Rainbow
+		end
+		if motion.Fade then
+			fadeUntil = now + motion.Fade
+		end
+		local echo = motion.Echo
+		if echo then
+			local token = clicks
+			task.delay(0.16, function()
+				if button.Parent and token == clicks then
+					scale, speed = echo, Vector2.one
+					wake()
+				end
+			end)
 		end
 		playSound(Random.new():NextNumber(0.98, 1.02), 0.28)
 		wake()
@@ -473,16 +527,17 @@ end
 
 export type ButtonOptions = {
 	Text: string?,
-	Icon: string?, -- asset dont vous avez les droits
+	Icon: string?, -- an image you have the rights to
 	Size: Vector2,
 	Position: UDim2?,
 	AnchorPoint: Vector2?,
 	Palette: string,
 	TextSize: number?,
-	Effect: string?, -- "Jelly" (défaut) ou "Pop"
+	Motion: string?, -- key of StudUI.Motions, "Jelly" by default
 	OnClick: (() -> ())?,
 }
 
+-- Button drawn in code (no textures needed).
 function StudUI.Button(parent: Instance, options: ButtonOptions): TextButton
 	local size = options.Size
 	local button: TextButton = make("TextButton", {
@@ -510,7 +565,7 @@ function StudUI.Button(parent: Instance, options: ButtonOptions): TextButton
 	if options.Text then
 		StudUI.Label(face, options.Text, options.TextSize or math.floor(size.Y * 0.65))
 	end
-	jelly(button, face, options.Effect == "Pop")
+	animate(button, face, StudUI.Motions[options.Motion or "Jelly"] or StudUI.Motions.Jelly)
 	button.Activated:Connect(function()
 		if icon then
 			StudUI.Burst(button, icon, math.min(size.X, size.Y))
@@ -523,39 +578,41 @@ function StudUI.Button(parent: Instance, options: ButtonOptions): TextButton
 	return button
 end
 
--- Textures installées par tools/install_assets.luau. path : "Icons/SHOP", "Squares/RED", "Wides/GREEN", "Windows/PURPLE".
+-- Textures installed by tools/install_assets.luau. path: "Icons/SHOP", "Squares/RED", "Wides/GREEN", "Windows/PURPLE".
 function StudUI.Asset(path: string): ImageLabel
 	local current: Instance? = ReplicatedStorage:FindFirstChild("StudAssets")
-	assert(current, "StudUI: textures absentes, lancez tools/install_assets.luau dans Studio")
+	assert(current, "StudUI: textures missing, run tools/install_assets.luau in Studio")
 	for _, name in string.split(path, "/") do
 		current = (current :: Instance):FindFirstChild(name)
-		assert(current, "StudUI: texture inconnue " .. path)
+		assert(current, "StudUI: unknown texture " .. path)
 	end
 	return current :: ImageLabel
 end
 
--- Image seule d'une icône (sans fond), pour la poser sur un carré ou dans un texte.
+-- Icon image alone (no background), to place on a square or next to text.
 function StudUI.IconImage(name: string): string
 	local image = StudUI.Asset("Icons/" .. name):GetAttribute("Burst")
-	assert(type(image) == "string", "StudUI: pas d'image seule pour " .. name)
+	assert(type(image) == "string", "StudUI: no standalone image for " .. name)
 	return image
 end
 
 export type AssetOptions = {
 	Asset: string,
-	Icon: string?, -- nom d'icône posée sur la texture, ex. "PET" sur "Squares/PURPLE"
+	Icon: string?, -- icon placed on the texture, e.g. "PET" on "Squares/PURPLE"
 	Text: string?,
 	Size: Vector2?,
 	Position: UDim2?,
 	AnchorPoint: Vector2?,
 	TextSize: number?,
+	Motion: string?, -- overrides the default motion
 	OnClick: (() -> ())?,
 }
 
--- Icons : lueur, ressort, éclat. Squares : lueur et profil Pop. Wides : reflet et ressort.
+-- Icons: gleam, jelly, burst. Blank Squares: gleam and the motion of their color. Wides: shine and jelly.
 function StudUI.AssetButton(parent: Instance, options: AssetOptions): TextButton
 	local template = StudUI.Asset(options.Asset)
-	local kind = string.split(options.Asset, "/")[1]
+	local parts = string.split(options.Asset, "/")
+	local kind, color = parts[1], parts[2]
 	local size: Vector2 = options.Size or template:GetAttribute("Size")
 	local button: TextButton = make("TextButton", {
 		Name = options.Asset,
@@ -596,7 +653,8 @@ function StudUI.AssetButton(parent: Instance, options: AssetOptions): TextButton
 	if options.Text then
 		StudUI.Label(face, options.Text, options.TextSize or math.floor(size.Y * 0.65))
 	end
-	jelly(button, face, kind == "Squares" and not iconImage)
+	local motionName = options.Motion or (if kind == "Squares" and not iconImage then color else "Jelly")
+	animate(button, face, StudUI.Motions[motionName] or StudUI.Motions.Jelly)
 	local burst = iconImage or template:GetAttribute("Burst")
 	button.Activated:Connect(function()
 		if type(burst) == "string" then
@@ -612,8 +670,8 @@ end
 
 export type Window = { Root: Frame, Body: Frame, Close: () -> () }
 
--- Fenêtre avec les textures installées ; disposition relevée dans le modèle de référence.
--- icon : nom d'icône posée à gauche du titre (ex. "SHOP").
+-- Window from the installed textures; layout measured in the reference model.
+-- icon: icon shown left of the title (e.g. "SHOP").
 function StudUI.AssetWindow(gui: ScreenGui, title: string, color: string, size: Vector2?, icon: string?): Window
 	local template = StudUI.Asset("Windows/" .. color)
 	local total: Vector2 = size or template:GetAttribute("Size")
@@ -669,7 +727,7 @@ function StudUI.AssetWindow(gui: ScreenGui, title: string, color: string, size: 
 	return { Root = root, Body = body, Close = close }
 end
 
--- Bandeau à studs (104 px), corps translucide en retrait de 20 px, fermeture rouge à cheval sur le coin.
+-- Drawn window: 104 px stud header, translucent body inset by 20 px, red close button on the corner.
 function StudUI.Window(gui: ScreenGui, title: string, paletteName: string, size: Vector2?): Window
 	local total = size or Vector2.new(560, 416)
 	local root = StudUI.Anchor(gui, Vector2.new(0.5, 0.5), total)
