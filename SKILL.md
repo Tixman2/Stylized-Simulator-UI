@@ -20,15 +20,15 @@ description: Construire une interface Roblox de simulateur au style stud (HUD, b
 Ne pas reproduire le HUD de la vidéo (HOME / SHOP / CENTRE en haut, grille à gauche, « $ 1000 », SETTING'S),
 sauf si l'utilisateur demande une copie. Avant de coder, décrire la structure proposée en quelques lignes.
 
-1. Lire `docs/regles-ui.md`, `docs/ecrans.md` (schémas d'écrans), `docs/reperes-video.md` et `docs/effets.md`. Pour l'apparence, demander à l'utilisateur
-   des captures de la vidéo. Ne pas imiter `refs/` ni `lab/` : approximations pour les mouvements seulement.
+1. Lire `docs/regles-ui.md`, `docs/ecrans.md` (schémas d'écrans), `docs/reperes-video.md` et `docs/effets.md`. Pour l'apparence : `refs/ecrans/` et `assets/`.
+   `lab/` et les planches de `refs/*.png` sont des approximations des mouvements seulement.
 2. Créer le ModuleScript `ReplicatedStorage.StudUI` avec le contenu de `src/StudUI.luau`.
 3. Installer les textures (voir ci-dessous). Si c'est impossible, le dire à l'utilisateur ; n'utiliser les
    boutons dessinés (`StudUI.Button`, `StudUI.Window`) qu'avec son accord.
 4. Lire `examples/assets_demo.client.luau` (textures) ou `examples/hud_demo.client.luau` (dessiné) pour
    l'usage des fonctions, pas comme maquette.
 5. Tester dans Studio (Play, émulateur mobile, console, capture) avant d'annoncer que c'est fini.
-6. Ne pas ajouter au dépôt les images, identifiants, modèles, code ou sons d'un tiers sans autorisation.
+6. Images autorisées : celles de `assets/` (voir `assets/CREDITS.md`). Rien d'autre d'un tiers sans autorisation.
 
 ## Voir les icônes (références locales)
 Si l'utilisateur a son fichier `.rbxm` du modèle et que le réseau le permet :

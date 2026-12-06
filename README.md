@@ -13,8 +13,9 @@ Kit Roblox (Luau) et skill Claude Code pour construire des interfaces « stud »
 | `examples/assets_demo.client.luau` | HUD avec ces textures |
 | `lab/index.html` | Labo : essayer les effets dans un navigateur |
 | `tools/icones_locales.py` | Télécharge chez vous les images du modèle, comme références |
-| `assets/icons/` | 24 icônes du [Free Icon Pack](https://gvesster.itch.io/free-icon-pack) de @gvesster (voir `CREDITS.md`) |
-| `docs/ecrans.md`, `refs/ecrans/` | 7 schémas d'écrans : HUD, pets, rebirth, settings, daily, codes, spin |
+| `assets/textures/` | Textures du pack STUDUI de LFT_Productions, publiées avec son accord |
+| `assets/icons/` | 24 icônes du [Free Icon Pack](https://gvesster.itch.io/free-icon-pack) de @gvesster |
+| `docs/ecrans.md`, `refs/ecrans/` | 8 maquettes : boutique, HUD, pets, rebirth, settings, daily, codes, spin |
 | `docs/reperes-video.md` | Références visuelles : moments clés de la vidéo |
 | `docs/effets.md`, `refs/` | Réglages et courbes des effets (planches approximatives) |
 | `docs/analyse-video.md` | Mesures : tailles, couleurs, animations |
@@ -52,7 +53,7 @@ StudUI.Button(window.Body, {
 ```
 
 ## Limites
-- Seules images tierces : les icônes de @gvesster. Aucun son, aucun fond à studs du modèle. Boutons dessinés : vos images avec `Icon = "rbxassetid://..."`.
+- Images tierces : voir `assets/CREDITS.md`. Aucun son. Boutons dessinés : vos images avec `Icon = "rbxassetid://..."`.
 - Studs dessinés avec beaucoup d'instances : renseignez `StudUI.Theme.StudImage` avec votre tuile.
 
 ## Crédit
