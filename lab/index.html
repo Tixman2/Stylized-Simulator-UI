@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudUI Lab</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 16px; background: #14122a; color: #fff; font: 15px/1.4 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: #b9b6d6; }
+  canvas { width: 100%; display: block; background: #1d1a3a; border-radius: 8px; touch-action: manipulation; }
+  fieldset { border: 1px solid #35305f; border-radius: 8px; margin: 12px 0; }
+  label { display: grid; grid-template-columns: 110px 1fr 48px; gap: 8px; align-items: center; margin: 6px 0; }
+  pre { background: #0d0b1d; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>StudUI Lab</h1>
+  <p>Tap the buttons. A JavaScript simulation of the kit's settings, not Roblox rendering.</p>
+  <canvas id="stage" width="720" height="440" aria-label="Demo buttons"></canvas>
+  <fieldset>
+    <legend>Icon button spring</legend>
+    <label>Stiffness <input id="k" type="range" min="100" max="600" value="300"><output></output></label>
+    <label>Damping <input id="d" type="range" min="6" max="50" value="20"><output></output></label>
+    <label>Hover <input id="hover" type="range" min="100" max="130" value="106"><output></output></label>
+  </fieldset>
+  <pre id="code"></pre>
+</main>
+<script>
+"use strict";
+const P = {
+  jelly: { hover: 1.06, held: [1.12, 0.82], k: 300, d: 20, exit: 36, click: [1.16, 0.78], vel: [-3.8, 5.8], flash: 0 },
+  pop:   { hover: 1.07, held: [1.08, 0.88], k: 260, d: 22, exit: 36, click: [1.18, 1.18], vel: [-1.8, -1.8], flash: 0.65 },
+  shine: { angle: [18, 28], time: [0.85, 1.3], wait: [1.5, 3.5], alpha: 0.62 },
+  gleam: { time: 1, wait: 2, alpha: 0.25 },
+  burst: { count: 9, life: [0.45, 0.65], distance: [0.65, 1.3] },
+};
+const COLORS = {
+  Cyan: ["#29FAF6", "#16C4F7", "#1488EC", "#55AAFF"], Lime: ["#C7FF21", "#BFFF11", "#CAFF18", "#55FF00"],
+  Purple: ["#D400ED", "#AD00F1", "#7900E9", "#FF00FF"], Orange: ["#F8F320", "#F5B40F", "#E76410", "#FFAA00"],
+  Red: ["#DA0010", "#A70005", "#5E0006", "#FF0000"], Green: ["#3EFF14", "#81FF0F", "#ACFF12", "#55FF00"],
+};
+
+function random(seed) { // reproductible
+  return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+}
+const range = (r, a) => a[0] + r() * (a[1] - a[0]);
+const sine = t => 0.5 - Math.cos(Math.PI * Math.min(Math.max(t, 0), 1)) / 2;
+const quart = t => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 4);
+
+function spring(state, p, dt) {
+  const rest = state.hover ? p.hover : 1;
+  const target = state.held ? p.held : [rest, rest];
+  const damping = state.hover || state.held ? p.d : p.exit;
+  let left = Math.min(dt, 0.1);
+  while (left > 1e-9) {
+    const h = Math.min(left, 1 / 120);
+    for (let i = 0; i < 2; i++) {
+      state.v[i] += (p.k * (target[i] - state.s[i]) - damping * state.v[i]) * h;
+      state.s[i] += state.v[i] * h;
+    }
+    left -= h;
+  }
+}
+const fresh = () => ({ s: [1, 1], v: [0, 0], hover: false, held: false, clicked: -99, seed: 1 });
+function click(state, p, now) {
+  state.s = p.click.slice(); state.v = p.vel.slice(); state.held = false;
+  state.clicked = now; state.seed += 1;
+}
+function curve(name, seconds = 1) {
+  const p = P[name], state = fresh(), out = [];
+  click(state, p, 0);
+  for (let frame = 0; frame <= seconds * 60; frame++) {
+    out.push([+(frame / 60).toFixed(4), +state.s[0].toFixed(4), +state.s[1].toFixed(4)]);
+    spring(state, p, 1 / 60);
+  }
+  return out;
+}
+
+function shape(c, kind, r) {
+  c.beginPath();
+  if (kind === "star") {
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r;
+      c.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+    }
+  } else if (kind === "plus") {
+    const w = r * 0.34;
+    [[-w,-r],[w,-r],[w,-w],[r,-w],[r,w],[w,w],[w,r],[-w,r],[-w,w],[-r,w],[-r,-w],[-w,-w]].forEach(v => c.lineTo(v[0], v[1]));
+  }
+  c.closePath();
+  c.lineJoin = "round"; c.lineWidth = Math.max(2, r * 0.22); c.strokeStyle = "#0A0814"; c.stroke();
+  c.fillStyle = "#fff"; c.fill();
+}
+
+// Stud surface drawn on a layer, then placed at the wanted scale.
+function face(w, h, color) {
+  const layer = document.createElement("canvas"); layer.width = w; layer.height = h;
+  const c = layer.getContext("2d"), stops = COLORS[color];
+  const g = c.createLinearGradient(0, 0, 0, h);
+  stops.slice(0, 3).forEach((s, i) => g.addColorStop(i / 2, s));
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = "rgba(255,255,255,.14)";
+  for (let x = -h; x < w; x += 54) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 18, h); c.lineTo(x + 18 + h, 0); c.lineTo(x + h, 0); c.fill(); }
+  const pitch = 26, size = 14, cols = Math.floor(w / pitch), rows = Math.floor(h / pitch);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const x = (w - cols * pitch) / 2 + i * pitch + 6, y = (h - rows * pitch) / 2 + j * pitch + 6, flip = (i + j) % 2;
+    c.fillStyle = "rgba(0,0,0,.08)"; c.fillRect(x, y, size, size);
+    c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1.5; c.beginPath();
+    if (flip) { c.moveTo(x, y + size); c.lineTo(x, y); c.lineTo(x + size, y); }
+    else { c.moveTo(x, y + size); c.lineTo(x + size, y + size); c.lineTo(x + size, y); }
+    c.stroke();
+  }
+  return layer;
+}
+
+// Tilted light band; offset goes from -1.5 to 1.5 like UIGradient.Offset.
+function sweep(c, w, h, angle, offset, alpha, half) {
+  const a = angle * Math.PI / 180, dx = Math.cos(a) * w, dy = Math.sin(a) * w;
+  const cx = w / 2 + offset * w, cy = h / 2;
+  const g = c.createLinearGradient(cx - dx / 2, cy - dy / 2, cx + dx / 2, cy + dy / 2);
+  g.addColorStop(0.5 - half, "rgba(255,255,255,0)");
+  g.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
+  g.addColorStop(0.5 + half, "rgba(255,255,255,0)");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+}
+
+function draw(c, button, state, now, light) {
+  const p = P[button.profile], w = button.w, h = button.h;
+  const layer = face(w, h, button.color), l = layer.getContext("2d");
+  const since = now - state.clicked;
+  if (since >= 0 && since < p.flash) {
+    l.globalCompositeOperation = "multiply";
+    l.fillStyle = `hsl(${((now * 2) % 1) * 360},100%,84%)`; l.fillRect(0, 0, w, h);
+    l.globalCompositeOperation = "source-over";
+  }
+  if (light) sweep(l, w, h, light.angle, light.offset, light.alpha, light.half);
+  c.save(); c.translate(button.x, button.y);
+  c.save(); c.scale(state.s[0], state.s[1]);
+  c.shadowColor = COLORS[button.color][3]; c.shadowBlur = 24;
+  c.drawImage(layer, -w / 2, -h / 2);
+  c.shadowBlur = 0; c.lineWidth = 3; c.strokeStyle = "#0A0814"; c.strokeRect(-w / 2, -h / 2, w, h);
+  if (button.icon) shape(c, button.icon, w * 0.32);
+  if (button.text) {
+    c.font = `700 ${h * 0.5}px "Fredoka One", "Fredoka", system-ui, sans-serif`;
+    c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    c.lineWidth = 10; c.strokeStyle = "#0A0814"; c.strokeText(button.text, 0, 2);
+    c.fillStyle = "#fff"; c.fillText(button.text, 0, 2);
+  }
+  c.restore();
+  if (button.icon && since >= 0 && since < 0.8) {
+    const r = random(state.seed * 7919);
+    const small = Math.min(w, h);
+    for (let i = 1; i <= P.burst.count; i++) {
+      const a = i / P.burst.count * Math.PI * 2 + range(r, [-0.2, 0.2]);
+      const dist = small * range(r, P.burst.distance), life = range(r, P.burst.life);
+      const side = small * 0.28 * range(r, [0.7, 1.2]), rot = range(r, [-25, 25]), spin = range(r, [-100, 100]);
+      if (since > life) continue;
+      const q = quart(since / life), fade = Math.max(0, (since - life / 2) / (life / 2));
+      const eased = 1 - (1 - fade) * (1 - fade);
+      c.save(); c.globalAlpha = 1 - eased;
+      c.translate(Math.cos(a) * dist * q, Math.sin(a) * dist * q);
+      c.rotate((rot + spin * q) * Math.PI / 180);
+      shape(c, button.icon, side / 2 * (1 - 0.65 * eased));
+      c.restore();
+    }
+  }
+  c.restore();
+}
+
+const SCENE = [
+  { name: "star", x: 150, y: 110, w: 110, h: 110, color: "Orange", icon: "star", profile: "jelly", effect: "gleam" },
+  { name: "plus", x: 360, y: 110, w: 110, h: 110, color: "Cyan", icon: "plus", profile: "jelly", effect: "gleam" },
+  { name: "square", x: 570, y: 110, w: 110, h: 110, color: "Purple", profile: "pop", effect: "gleam" },
+  { name: "wide", x: 200, y: 305, w: 300, h: 120, color: "Red", text: "SHOP", profile: "jelly", effect: "shine" },
+  { name: "wide2", x: 540, y: 305, w: 270, h: 105, color: "Green", text: "HOME", profile: "jelly", effect: "shine" },
+];
+
+function idleLight(button, now, index) {
+  if (button.effect === "gleam") {
+    const t = now % (P.gleam.time + P.gleam.wait);
+    if (t > P.gleam.time) return null;
+    return { angle: 20, offset: -1.5 + 3 * sine(t / P.gleam.time), alpha: P.gleam.alpha, half: 0.07 };
+  }
+  const r = random(97 + index * 31);
+  let start = range(r, [0.05, 0.9]);
+  while (true) {
+    const angle = range(r, P.shine.angle), time = range(r, P.shine.time), wait = range(r, P.shine.wait);
+    if (now < start) return null;
+    if (now < start + time) return { angle, offset: -1.5 + 3 * sine((now - start) / time), alpha: P.shine.alpha, half: 0.16 };
+    start += time + wait;
+  }
+}
+
+// Deterministic render for the references: one effect alone, at time t.
+function still(name, t) {
+  const canvas = document.createElement("canvas"); canvas.width = 340; canvas.height = 260;
+  const c = canvas.getContext("2d"); c.fillStyle = "#1d1a3a"; c.fillRect(0, 0, 340, 260);
+  const base = SCENE.find(b => b.name === (name === "jelly" || name === "gleam" ? "star" : name === "pop" ? "square" : "wide"));
+  const button = { ...base, x: 170, y: 130, w: name === "shine" ? 280 : 110, h: name === "shine" ? 112 : 110 };
+  const state = fresh();
+  let light = null;
+  if (name === "jelly" || name === "pop") {
+    const p = P[button.profile]; click(state, p, 0);
+    for (let done = 0; done < t - 1e-9; ) { const h = Math.min(1 / 60, t - done); spring(state, p, h); done += h; }
+  } else if (name === "gleam") {
+    light = { angle: 20, offset: -1.5 + 3 * sine(t / P.gleam.time), alpha: P.gleam.alpha, half: 0.07 };
+  } else {
+    light = { angle: 22, offset: -1.5 + 3 * sine(t), alpha: P.shine.alpha, half: 0.16 };
+  }
+  draw(c, button, state, t, light);
+  return canvas.toDataURL("image/png");
+}
+window.lab = { params: P, curve, still };
+
+const stage = document.getElementById("stage"), ctx = stage.getContext("2d");
+const states = SCENE.map(fresh);
+let last = performance.now() / 1000;
+const origin = last;
+function frame(stamp) {
+  const now = stamp / 1000, dt = Math.max(0, now - last); last = now;
+  ctx.clearRect(0, 0, stage.width, stage.height);
+  SCENE.forEach((button, i) => {
+    spring(states[i], P[button.profile], dt);
+    draw(ctx, button, states[i], now, idleLight(button, now - origin, i));
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function hit(event) {
+  const box = stage.getBoundingClientRect();
+  const x = (event.clientX - box.left) * stage.width / box.width, y = (event.clientY - box.top) * stage.height / box.height;
+  return SCENE.findIndex(b => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2);
+}
+stage.addEventListener("pointermove", e => { const i = hit(e); states.forEach((s, j) => s.hover = j === i); });
+stage.addEventListener("pointerdown", e => { const i = hit(e); if (i >= 0) { states[i].held = true; states[i].hover = true; } });
+window.addEventListener("pointerup", e => {
+  states.forEach((s, i) => { if (s.held) { if (hit(e) === i) click(s, P[SCENE[i].profile], last); s.held = false; if (e.pointerType === "touch") s.hover = false; } });
+});
+window.addEventListener("pointercancel", () => states.forEach(s => { s.held = false; s.hover = false; }));
+
+const code = document.getElementById("code");
+function sync() {
+  const k = +document.getElementById("k").value, d = +document.getElementById("d").value, hover = document.getElementById("hover").value / 100;
+  Object.assign(P.jelly, { k, d, hover });
+  [k, d, hover.toFixed(2)].forEach((v, i) => document.querySelectorAll("output")[i].textContent = v);
+  code.textContent = `StudUI.Theme.Stiffness = ${k}\nStudUI.Theme.Damping = ${d}\nStudUI.Theme.HoverScale = ${hover.toFixed(2)}`;
+}
+document.querySelectorAll("input").forEach(i => i.addEventListener("input", sync));
+sync();
+</script>
+</body>
+</html>
