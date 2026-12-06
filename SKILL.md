@@ -28,6 +28,11 @@ sauf si l'utilisateur demande une copie. Avant de coder, décrire la structure p
 5. Tester dans Studio (Play, émulateur mobile, console, capture) avant d'annoncer que c'est fini.
 6. Ne pas ajouter au dépôt les images, identifiants, modèles, code ou sons d'un tiers sans autorisation.
 
+## Voir les icônes (références locales)
+Si l'utilisateur a son fichier `.rbxm` du modèle et que le réseau le permet :
+`python3 tools/icones_locales.py chemin/studui.rbxm`, puis regarder les images de `refs_locales/`.
+Ne jamais les committer ni les publier.
+
 ## Installer les textures
 Avec le serveur MCP de Roblox Studio : exécuter le contenu de `tools/install_assets.luau` en mode édition
 (`execute_luau`). Si le téléchargement est refusé : insérer l'asset `117492036145545` (`insert_asset`),
