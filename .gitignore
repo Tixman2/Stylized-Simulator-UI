@@ -7,3 +7,4 @@
 *.webm
 frames/
 refs_locales/
+__pycache__/
