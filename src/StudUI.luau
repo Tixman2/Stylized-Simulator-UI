@@ -593,6 +593,25 @@ function StudUI.Asset(path: string): ImageLabel
 	return current :: ImageLabel
 end
 
+-- Loads every installed texture before the UI appears (otherwise icons can pop in late). Yields.
+function StudUI.Preload()
+	local assets = ReplicatedStorage:WaitForChild("StudAssets")
+	local list: { any } = {}
+	for _, item in assets:GetDescendants() do
+		if item:IsA("ImageLabel") then
+			table.insert(list, item.Image)
+			local burst = item:GetAttribute("Burst")
+			if type(burst) == "string" then
+				table.insert(list, burst)
+			end
+		end
+	end
+	if StudUI.Theme.StudImage ~= "" then
+		table.insert(list, StudUI.Theme.StudImage)
+	end
+	game:GetService("ContentProvider"):PreloadAsync(list)
+end
+
 -- Icon image alone (no background), to place on a square or next to text.
 function StudUI.IconImage(name: string): string
 	local image = StudUI.Asset("Icons/" .. name):GetAttribute("Burst")
