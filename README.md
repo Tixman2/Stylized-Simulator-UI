@@ -2,9 +2,10 @@
 
 Roblox (Luau) kit and Claude Code skill for stud-style simulator interfaces.
 
-> **Status: v1, untested.** The code has not been run in Roblox Studio yet.
+> **Status:** installer, buttons, windows, counters, bars and panels tested in Roblox Studio on 2026-12-06.
+> Not tested yet: phones, gamepad, published games.
 
-![All reference screens](refs/screens/overview.jpg)
+![Small HUD pieces in Roblox Studio](refs/screens/studio_widgets.jpg)
 
 > **AI agents: read [`SKILL.md`](SKILL.md) first.** Same textures and effects, but **never copy a layout**
 > from `refs/screens/` or `examples/`. Every new screen needs its own structure.
@@ -12,9 +13,13 @@ Roblox (Luau) kit and Claude Code skill for stud-style simulator interfaces.
 ## Contents
 | Path | What it is |
 |---|---|
-| `src/StudUI.luau` | Buttons, windows, stud surfaces, springs, shine, bursts, glow, scaling |
+| `src/StudUI.luau` | Buttons, windows, panels, bars, counters, springs, shine, bursts, glow, scaling |
+| `src/StudWidgets.luau` | Small HUD pieces: toast, badge, popup, timer, toggle, tooltip |
+| `assets/tiles/` | Seamless stud tiles for panels and bars of any size (see its README) |
 | `tools/install_assets.luau` | Installs the STUDUI textures from Roblox into `ReplicatedStorage.StudAssets` |
 | `examples/shop_demo.client.luau` | Shop with tabs, rarity cards and gem prices |
+| `examples/widgets_demo.client.luau` | Small HUD pieces together (tested in Studio) |
+| `examples/index_demo.client.luau` | Pet index: rarity filters, scrolling grid, locked cards, bar, counters (tested in Studio) |
 | `examples/assets_demo.client.luau` | Small HUD with the textures |
 | `examples/hud_demo.client.luau` | HUD drawn in code, no textures |
 | `assets/textures/` | STUDUI textures by LFT_Productions, published with permission |
@@ -29,7 +34,7 @@ Roblox (Luau) kit and Claude Code skill for stud-style simulator interfaces.
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/`, `.cursor/`, `.windsurfrules` | The same rule, in the file each AI tool loads by itself |
 
 ## Install in Studio
-1. ModuleScript `StudUI` in `ReplicatedStorage`: paste `src/StudUI.luau`.
+1. ModuleScripts `StudUI` and `StudWidgets` in `ReplicatedStorage`: paste `src/StudUI.luau` and `src/StudWidgets.luau`.
 2. Command bar: paste `tools/install_assets.luau`, press Enter. Check `ReplicatedStorage.StudAssets`.
 3. LocalScript in `StarterPlayer > StarterPlayerScripts`: paste `examples/shop_demo.client.luau`.
 4. Play.

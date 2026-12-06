@@ -22,9 +22,10 @@ StudUI.Theme = {
 	TextStroke = 5,
 	Font = Enum.Font.FredokaOne,
 	Design = Vector2.new(1280, 720),
-	StudPitch = 17,
-	StudSize = 9,
-	StudImage = "", -- "rbxassetid://...": a tile you own (far fewer instances)
+	StudPitch = 22,
+	StudSize = 12,
+	StudImage = "", -- "rbxassetid://..." of a seamless stud tile (white/grey on transparent): far fewer instances
+	StudsPerTile = 4, -- studs across one tile image (assets/tiles/studs.png: 4)
 	Stripes = true,
 	ShineMinTime = 0.85,
 	ShineMaxTime = 1.3,
@@ -99,12 +100,14 @@ StudUI.Palettes = {
 	Pink = { "E1001F", "E6006A", "E30099" },
 	White = { "F3F3F3", "B9B9B9", "676968" },
 	Rainbow = { "E34BDA", "E3FF1F", "48FFC4" },
+	Dark = { "343A56", "272C44", "1C2033" }, -- panels and bar tracks
 } :: { [string]: { string } }
 
 -- Glow color of each palette.
 StudUI.Glows = {
 	Cyan = "55AAFF", Aqua = "55AAFF", Lime = "55FF00", Green = "55FF00", Purple = "FF00FF",
 	Orange = "FFAA00", Yellow = "FF5500", Red = "FF0000", Pink = "FF55FF", White = "FFFFFF", Rainbow = "FF55FF",
+	Dark = "000000",
 } :: { [string]: string }
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
@@ -171,7 +174,7 @@ local function studs(face: Frame, size: Vector2)
 			Size = UDim2.fromScale(1, 1),
 			Image = theme.StudImage,
 			ScaleType = Enum.ScaleType.Tile,
-			TileSize = UDim2.fromOffset(theme.StudPitch * 2, theme.StudPitch * 2),
+			TileSize = UDim2.fromOffset(theme.StudPitch * theme.StudsPerTile, theme.StudPitch * theme.StudsPerTile),
 		}, face)
 		return
 	end
@@ -340,7 +343,7 @@ function StudUI.Surface(root: GuiObject, size: Vector2, paletteName: string, ani
 		ClipsDescendants = true,
 	}, root)
 	outline(face)
-	if StudUI.Theme.Glow then
+	if StudUI.Theme.Glow and paletteName ~= "Dark" then
 		StudUI.Glow(face, rgb(StudUI.Glows[paletteName] or "FFFFFF"), 0.5)
 	end
 	make("UIGradient", {
@@ -351,7 +354,7 @@ function StudUI.Surface(root: GuiObject, size: Vector2, paletteName: string, ani
 			ColorSequenceKeypoint.new(1, rgb(colors[3])),
 		}),
 	}, face)
-	if StudUI.Theme.Stripes then
+	if StudUI.Theme.Stripes then -- set Stripes = false if your tile already has stripes
 		overlay(face, "Stripes", 35, {
 			{ 0, 1 }, { 0.2, 1 }, { 0.201, 0.86 }, { 0.32, 0.86 }, { 0.321, 1 },
 			{ 0.55, 1 }, { 0.551, 0.86 }, { 0.67, 0.86 }, { 0.671, 1 }, { 1, 1 },
@@ -591,6 +594,25 @@ function StudUI.Asset(path: string): ImageLabel
 	return current :: ImageLabel
 end
 
+-- Loads every installed texture before the UI appears (otherwise icons can pop in late). Yields.
+function StudUI.Preload()
+	local assets = ReplicatedStorage:WaitForChild("StudAssets")
+	local list: { any } = {}
+	for _, item in assets:GetDescendants() do
+		if item:IsA("ImageLabel") then
+			table.insert(list, item.Image)
+			local burst = item:GetAttribute("Burst")
+			if type(burst) == "string" then
+				table.insert(list, burst)
+			end
+		end
+	end
+	if StudUI.Theme.StudImage ~= "" then
+		table.insert(list, StudUI.Theme.StudImage)
+	end
+	game:GetService("ContentProvider"):PreloadAsync(list)
+end
+
 -- Icon image alone (no background), to place on a square or next to text.
 function StudUI.IconImage(name: string): string
 	local image = StudUI.Asset("Icons/" .. name):GetAttribute("Burst")
@@ -768,6 +790,118 @@ function StudUI.Window(gui: ScreenGui, title: string, paletteName: string, size:
 	cross.ZIndex = 4
 
 	return { Root = root, Body = body, Close = close }
+end
+
+export type PieceOptions = {
+	Size: Vector2,
+	Position: UDim2?,
+	AnchorPoint: Vector2?,
+}
+
+local function place(object: GuiObject, options: PieceOptions)
+	object.AnchorPoint = options.AnchorPoint or Vector2.zero
+	object.Position = options.Position or UDim2.new()
+	object.Size = UDim2.fromOffset(options.Size.X, options.Size.Y)
+end
+
+-- Stud panel of any size, not clickable: backgrounds, cards, list rows. Palette "Dark" for quiet backgrounds.
+-- Children go in the returned face. Never use flat Frames for UI surfaces: use this.
+function StudUI.Panel(parent: Instance, options: PieceOptions & { Palette: string?, Shine: boolean? }): Frame
+	local root: Frame = make("Frame", { Name = "Panel" })
+	place(root, options)
+	local face = StudUI.Surface(root, options.Size, options.Palette or "Dark", options.Shine == true)
+	root.Parent = parent
+	return face
+end
+
+export type StaticOptions = PieceOptions & { Asset: string, Icon: string?, Text: string?, TextSize: number? }
+
+-- A pack texture that is not a button (labels, banners, slots): same image and glow, no hover or click.
+function StudUI.Static(parent: Instance, options: StaticOptions): ImageLabel
+	local template = StudUI.Asset(options.Asset)
+	local image = template:Clone()
+	place(image, options)
+	image.ScaleType = Enum.ScaleType.Fit
+	local glow = template:GetAttribute("Glow")
+	if StudUI.Theme.Glow and typeof(glow) == "Color3" then
+		StudUI.Glow(image, glow, 0.5)
+	end
+	if options.Icon then
+		make("ImageLabel", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.78, 0.78),
+			ScaleType = Enum.ScaleType.Fit,
+			Image = StudUI.IconImage(options.Icon),
+			ZIndex = 3,
+		}, image)
+	end
+	if options.Text then
+		StudUI.Label(image, options.Text, options.TextSize or math.floor(options.Size.Y * 0.6))
+	end
+	image.Parent = parent
+	return image
+end
+
+export type Counter = { Root: ImageLabel, Label: TextLabel, Set: (text: string) -> () }
+
+-- Currency or stat display: a Wides texture, an icon at its left end, a value that pops when it changes.
+function StudUI.Counter(parent: Instance, options: PieceOptions & { Asset: string, Icon: string, Text: string? }): Counter
+	local image = StudUI.Static(parent, { Asset = options.Asset, Size = options.Size, Position = options.Position, AnchorPoint = options.AnchorPoint })
+	local side = options.Size.Y * 0.72
+	make("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, -options.Size.Y * 0.85, 0.5, 0),
+		Size = UDim2.fromOffset(side, side),
+		ScaleType = Enum.ScaleType.Fit,
+		Image = StudUI.IconImage(options.Icon),
+		ZIndex = 4,
+	}, image)
+	local label = StudUI.Label(image, options.Text or "0", math.floor(options.Size.Y * 0.6))
+	label.Position = UDim2.new(0.5, options.Size.Y * 0.3, 0.5, 0)
+	label.Size = UDim2.new(0, options.Size.Y * 1.55, 0.7, 0)
+	local base = label.Size
+	local function set(text: string)
+		if label.Text == text then
+			return
+		end
+		label.Text = text
+		label.Size = UDim2.new(base.X.Scale, base.X.Offset * 1.15, base.Y.Scale * 1.25, base.Y.Offset)
+		TweenService:Create(label, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = base }):Play()
+	end
+	return { Root = image, Label = label, Set = set }
+end
+
+export type Bar = { Root: Frame, Fill: Frame, Label: TextLabel, Set: (value: number, text: string?) -> () }
+
+-- Progress bar: dark stud track, colored stud fill (studs keep their size while it grows), text on top.
+function StudUI.Bar(parent: Instance, options: PieceOptions & { Palette: string, Value: number?, Text: string? }): Bar
+	local track = StudUI.Panel(parent, { Size = options.Size, Position = options.Position, AnchorPoint = options.AnchorPoint, Palette = "Dark" })
+	local fill: Frame = make("Frame", {
+		Name = "Fill",
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Size = UDim2.fromScale(0, 1),
+		ZIndex = 2,
+	}, track)
+	local inner: Frame = make("Frame", { Name = "FillSurface", Size = UDim2.fromOffset(options.Size.X, options.Size.Y) }, fill)
+	StudUI.Surface(inner, options.Size, options.Palette, true)
+	local label = StudUI.Label(track, options.Text or "", math.floor(options.Size.Y * 0.62))
+	label.ZIndex = 4
+	local function set(value: number, text: string?)
+		TweenService:Create(fill, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.fromScale(math.clamp(value, 0, 1), 1),
+		}):Play()
+		if text then
+			label.Text = text
+		end
+	end
+	set(options.Value or 0, options.Text)
+	return { Root = track.Parent :: Frame, Fill = fill, Label = label, Set = set }
 end
 
 return StudUI

@@ -2,10 +2,10 @@
 -- https://create.roblox.com/store/asset/117492036145545/STUDUI
 -- Run in edit mode: Studio command bar, or the execute_luau tool of the Studio MCP server.
 -- The model is not added to the game: its properties are read, then new objects are created.
--- Its scripts are neither copied nor run. NOT TESTED.
+-- Its scripts are neither copied nor run. Tested in Studio on 2026-12-06.
 local MODEL_ID = 117492036145545
 local DESIGN = Vector2.new(1280, 720)
-local WIDE_NAMES = { "CYAN", "PURPLE", "YELLOW", "RED", "PINK", "WHITE", "RAINBOW", "GREEN" } -- ordre de lecture
+local WIDE_NAMES = { "CYAN", "PURPLE", "YELLOW", "RED", "PINK", "WHITE", "RAINBOW", "GREEN" } -- reading order
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

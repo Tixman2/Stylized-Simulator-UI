@@ -18,4 +18,7 @@ Progress bars and text inputs have no function in the kit yet.
 | Codes | `6_codes.png` | Windows/BLUE, LIKE icon, Wides/GREEN (REDEEM) |
 | Lucky spin | `7_spin.png` | Windows/PURPLE, WHEELSPIN and DOWN icons, Wides RAINBOW/GREEN |
 
+`studio_widgets.jpg` is a real capture of `examples/widgets_demo.client.luau`.
+`studio_index.jpg` is a real capture from Roblox Studio of `examples/index_demo.client.luau` (drawn studs, before the tile).
+
 Each window title has its icon on the left (`StudUI.AssetWindow(..., icon)`).
