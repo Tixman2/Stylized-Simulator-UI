@@ -4,6 +4,7 @@
 - Kit d'UI Roblox style stud de simulateur : `src/StudUI.luau`, démo `examples/hud_demo.client.luau`.
 - Référence : `docs/analyse-modele.md` (prioritaire) et `docs/analyse-video.md`.
 - État : code **jamais exécuté** dans Roblox Studio. Premier travail : le tester et corriger.
+- Originalité : les références donnent le style, ne pas recopier sauf demande explicite (voir `SKILL.md`).
 - Aucun asset tiers dans le dépôt. Textures : `tools/install_assets.luau` (jamais testé).
 - IA : `SKILL.md` et `docs/effets.md`. Labo : `lab/index.html`, références : `python3 tools/render_refs.py`.
 

@@ -5,11 +5,22 @@ description: Construire une interface Roblox de simulateur au style stud (HUD, b
 
 # UI stud de simulateur
 
+## Règle d'originalité
+Les références (vidéo, captures, `examples/`) donnent le **style**, pas le contenu.
+
+- Reprendre : studs, contours, dégradés, police, effets, hiérarchie des couleurs.
+- Concevoir pour le jeu de l'utilisateur : disposition, tailles, textes, choix des icônes et des couleurs,
+  structure des fenêtres.
+- Ne pas reproduire le HUD de la vidéo (HOME / SHOP / CENTRE, grille à gauche, « $ 1000 », SETTING'S).
+- Exception : l'utilisateur demande explicitement une copie.
+- Avant de coder, décrire en quelques lignes ce qui sera différent de la référence.
+
 1. Lire `docs/regles-ui.md`, `docs/reperes-video.md` et `docs/effets.md`. Pour l'apparence, demander à l'utilisateur
    des captures de la vidéo. Ne pas imiter `refs/` ni `lab/` : approximations pour les mouvements seulement.
 2. Créer le ModuleScript `ReplicatedStorage.StudUI` avec le contenu de `src/StudUI.luau`.
 3. Textures : voir ci-dessous. Sans elles, utiliser les boutons dessinés (`StudUI.Button`, `StudUI.Window`).
-4. Partir de `examples/assets_demo.client.luau` (textures) ou `examples/hud_demo.client.luau` (dessiné).
+4. Lire `examples/assets_demo.client.luau` (textures) ou `examples/hud_demo.client.luau` (dessiné) pour
+   l'usage des fonctions, pas comme maquette.
 5. Tester dans Studio (Play, émulateur mobile, console, capture) avant d'annoncer que c'est fini.
 6. Ne pas ajouter au dépôt les images, identifiants, modèles, code ou sons d'un tiers sans autorisation.
 
