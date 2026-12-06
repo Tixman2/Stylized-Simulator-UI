@@ -8,7 +8,11 @@ Kit Roblox (Luau) et skill Claude Code pour construire des interfaces « stud »
 | Fichier | Rôle |
 |---|---|
 | `src/StudUI.luau` | Surfaces à studs, boutons, reflets, éclats, fenêtres, mise à l'échelle |
-| `examples/hud_demo.client.luau` | HUD complet et fenêtre de réglages |
+| `examples/hud_demo.client.luau` | HUD dessiné en code et fenêtre de réglages |
+| `tools/install_assets.luau` | Installe les textures du modèle STUDUI depuis Roblox |
+| `examples/assets_demo.client.luau` | HUD avec ces textures |
+| `lab/index.html` | Labo : essayer les effets dans un navigateur |
+| `docs/effets.md`, `refs/` | Réglages, planches et courbes des effets (pour les IA) |
 | `docs/analyse-video.md` | Mesures : tailles, couleurs, animations |
 | `docs/analyse-modele.md` | Valeurs réelles lues dans le modèle |
 | `docs/regles-ui.md` | Règles de style, de mise en page et de performance |
@@ -21,6 +25,15 @@ Les réglages d'animation (ressort, reflet, éclat, halo) reprennent les valeurs
 1. ModuleScript `StudUI` dans `ReplicatedStorage` : coller `src/StudUI.luau`.
 2. LocalScript dans `StarterPlayer > StarterPlayerScripts` : coller `examples/hud_demo.client.luau`.
 3. Play.
+
+## Textures
+1. Dans Studio, ouvrir la barre de commande, coller `tools/install_assets.luau`, valider.
+2. Vérifier le dossier `ReplicatedStorage.StudAssets`.
+3. Utiliser `examples/assets_demo.client.luau` à la place de la démo dessinée.
+
+Le script télécharge le [modèle STUDUI](https://create.roblox.com/store/asset/117492036145545/STUDUI) de LFT_Productions
+et n'en lit que les propriétés (images, tailles, halos, identifiant du son). Les images restent les siennes :
+respectez ses conditions et créditez-le. Si le modèle est retiré ou réorganisé, l'installation échoue.
 
 ## Exemple
 ```lua
@@ -35,10 +48,10 @@ StudUI.Button(window.Body, {
 ```
 
 ## Limites
-- Icônes et sons non fournis. Passez vos propres images avec `Icon = "rbxassetid://..."`.
+- Aucune image ni aucun son dans le dépôt. Boutons dessinés : vos images avec `Icon = "rbxassetid://..."`.
 - Studs dessinés avec beaucoup d'instances : renseignez `StudUI.Theme.StudImage` avec votre tuile.
 
 ## Crédit
 Style étudié d'après la vidéo [I Made a FREE STUD UI PACK for Roblox!](https://www.youtube.com/watch?v=LqMGUPWTJfc)
-(logo « LFT Productions » visible). Ce dépôt est une reconstruction en code : il ne contient aucun fichier de ce pack
+(logo « LFT Productions » visible). Ce dépôt est une reconstruction en code : il ne contient aucun fichier de ce pack (l'installateur le télécharge depuis Roblox)
 et n'est pas affilié à son auteur.

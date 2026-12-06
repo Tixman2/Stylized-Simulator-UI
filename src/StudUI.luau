@@ -1,8 +1,10 @@
 --!strict
 -- StudUI : interface "stud" de simulateur pour Roblox. Client uniquement.
 -- Valeurs tirées d'une vidéo (docs/analyse-video.md) et du modèle de référence (docs/analyse-modele.md).
--- Aucun asset tiers : studs, rayures et reflets sont construits avec des Frames et des UIGradient.
+-- Aucun asset tiers dans ce fichier. Les textures optionnelles sont installées par tools/install_assets.luau.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -32,6 +34,18 @@ StudUI.Theme = {
 	Damping = 20,
 	ExitDamping = 36, -- retour sans rebond quand la souris sort
 	Glow = true,
+	SoundId = "", -- sinon : son relevé par l'installateur, s'il y en a un
+	-- Profil "Pop" (carrés vierges) : gonflement puis flash arc-en-ciel
+	Pop = {
+		HoverScale = 1.07,
+		HeldScale = Vector2.new(1.08, 0.88),
+		Stiffness = 260,
+		Damping = 22,
+		ExitDamping = 36,
+		ClickScale = Vector2.new(1.18, 1.18),
+		ClickSpeed = Vector2.new(-1.8, -1.8),
+		Flash = 0.65,
+	},
 }
 
 -- Haut, milieu, bas de chaque dégradé.
@@ -160,7 +174,7 @@ local function studs(face: Frame, size: Vector2)
 	end
 end
 
-local function overlay(face: Frame, name: string, rotation: number, points: { { number } }): UIGradient
+local function overlay(face: GuiObject, name: string, rotation: number, points: { { number } }): UIGradient
 	local frame = make("Frame", {
 		Name = name,
 		BackgroundColor3 = Color3.new(1, 1, 1),
@@ -175,13 +189,19 @@ local function overlay(face: Frame, name: string, rotation: number, points: { { 
 end
 
 -- Reflet diagonal de gauche à droite ; angle, durée et pause tirés au hasard.
-local function shine(face: Frame)
+local function shine(face: GuiObject, inset: number?)
 	local gradient = overlay(face, "Shine", 22, {
 		{ 0, 1 }, { 0.34, 1 }, { 0.5, 0.38 }, { 0.66, 1 }, { 1, 1 },
 	})
 	gradient.Offset = Vector2.new(-1.5, 0)
 	local random = Random.new()
 	local frame = gradient.Parent :: Frame
+	if inset then
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromScale(0.5, 0.5)
+		frame.Size = UDim2.new(1, -inset, 1, -inset)
+		make("UICorner", { CornerRadius = UDim.new(0, inset) }, frame)
+	end
 	task.spawn(function()
 		local theme = StudUI.Theme
 		task.wait(random:NextNumber(0.05, 0.9))
@@ -196,6 +216,61 @@ local function shine(face: Frame)
 			):Play()
 			task.wait(time + random:NextNumber(theme.ShineMinWait, theme.ShineMaxWait))
 		end
+	end)
+end
+
+-- Lueur en boucle sur une image : copie translucide balayée en 1 s, puis 2 s de pause.
+local function gleam(face: ImageLabel)
+	local copy: ImageLabel = make("ImageLabel", {
+		Name = "Gleam",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Image = face.Image,
+		ScaleType = face.ScaleType,
+		ImageTransparency = 0.72,
+		ZIndex = 2,
+	}, face)
+	local gradient = make("UIGradient", {
+		Rotation = 20,
+		Offset = Vector2.new(-1.5, 0),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.43, 1),
+			NumberSequenceKeypoint.new(0.5, 0.1),
+			NumberSequenceKeypoint.new(0.57, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, copy)
+	local tween = TweenService:Create(
+		gradient,
+		TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, false, 2),
+		{ Offset = Vector2.new(1.5, 0) }
+	)
+	tween:Play()
+	copy.Destroying:Connect(function()
+		tween:Cancel()
+	end)
+end
+
+local lastSound = 0
+local function playSound(pitch: number, volume: number)
+	if os.clock() - lastSound < 0.06 then
+		return
+	end
+	lastSound = os.clock()
+	local id = StudUI.Theme.SoundId
+	if id == "" then
+		local assets = ReplicatedStorage:FindFirstChild("StudAssets")
+		local found = assets and assets:GetAttribute("Sound")
+		if type(found) ~= "string" then
+			return
+		end
+		id = found
+	end
+	local sound: Sound = make("Sound", { SoundId = id, PlaybackSpeed = pitch, Volume = volume }, SoundService)
+	sound:Play()
+	task.delay(2, function()
+		sound:Destroy()
 	end)
 end
 
@@ -307,8 +382,12 @@ function StudUI.Burst(origin: GuiObject, image: string, size: number)
 end
 
 -- Ressort "gelée" sur la face : la zone cliquable ne bouge pas. Ne tourne que pendant le mouvement.
-local function jelly(button: GuiButton, face: Frame)
-	local theme = StudUI.Theme
+local function jelly(button: GuiButton, face: GuiObject, pop: boolean?)
+	local theme: any = if pop then StudUI.Theme.Pop else StudUI.Theme
+	local clickScale: Vector2 = if pop then theme.ClickScale else Vector2.new(1.16, 0.78)
+	local clickSpeed: Vector2 = if pop then theme.ClickSpeed else Vector2.new(-3.8, 5.8)
+	local tint = if face:IsA("ImageLabel") then "ImageColor3" else "BackgroundColor3"
+	local flashUntil = 0
 	local scale, speed = Vector2.one, Vector2.zero
 	local hovered, held = false, false
 	local connection: RBXScriptConnection? = nil
@@ -331,7 +410,11 @@ local function jelly(button: GuiButton, face: Frame)
 			scale += speed * h
 			remaining -= h
 		end
-		if (scale - target).Magnitude < 0.001 and speed.Magnitude < 0.01 then
+		local flashing = os.clock() < flashUntil
+		if pop then
+			(face :: any)[tint] = if flashing then Color3.fromHSV((os.clock() * 2) % 1, 0.32, 1) else Color3.new(1, 1, 1)
+		end
+		if not flashing and (scale - target).Magnitude < 0.001 and speed.Magnitude < 0.01 then
 			scale, speed = target, Vector2.zero
 			stop()
 		end
@@ -351,6 +434,7 @@ local function jelly(button: GuiButton, face: Frame)
 
 	button.MouseEnter:Connect(function()
 		hovered = true
+		playSound(1.2, 0.08)
 		wake()
 	end)
 	button.MouseLeave:Connect(function()
@@ -374,7 +458,11 @@ local function jelly(button: GuiButton, face: Frame)
 	end)
 	button.Activated:Connect(function()
 		held = false
-		scale, speed = Vector2.new(1.16, 0.78), Vector2.new(-3.8, 5.8)
+		scale, speed = clickScale, clickSpeed
+		if pop then
+			flashUntil = os.clock() + theme.Flash
+		end
+		playSound(Random.new():NextNumber(0.98, 1.02), 0.28)
 		wake()
 	end)
 	button.Destroying:Connect(function()
@@ -391,6 +479,7 @@ export type ButtonOptions = {
 	AnchorPoint: Vector2?,
 	Palette: string,
 	TextSize: number?,
+	Effect: string?, -- "Jelly" (défaut) ou "Pop"
 	OnClick: (() -> ())?,
 }
 
@@ -421,7 +510,7 @@ function StudUI.Button(parent: Instance, options: ButtonOptions): TextButton
 	if options.Text then
 		StudUI.Label(face, options.Text, options.TextSize or math.floor(size.Y * 0.65))
 	end
-	jelly(button, face)
+	jelly(button, face, options.Effect == "Pop")
 	button.Activated:Connect(function()
 		if icon then
 			StudUI.Burst(button, icon, math.min(size.X, size.Y))
@@ -434,7 +523,114 @@ function StudUI.Button(parent: Instance, options: ButtonOptions): TextButton
 	return button
 end
 
+-- Textures installées par tools/install_assets.luau. path : "Icons/SHOP", "Squares/RED", "Wides/GREEN", "Windows/PURPLE".
+function StudUI.Asset(path: string): ImageLabel
+	local current: Instance? = ReplicatedStorage:FindFirstChild("StudAssets")
+	assert(current, "StudUI: textures absentes, lancez tools/install_assets.luau dans Studio")
+	for _, name in string.split(path, "/") do
+		current = (current :: Instance):FindFirstChild(name)
+		assert(current, "StudUI: texture inconnue " .. path)
+	end
+	return current :: ImageLabel
+end
+
+export type AssetOptions = {
+	Asset: string,
+	Text: string?,
+	Size: Vector2?,
+	Position: UDim2?,
+	AnchorPoint: Vector2?,
+	TextSize: number?,
+	OnClick: (() -> ())?,
+}
+
+-- Icons : lueur, ressort, éclat. Squares : lueur et profil Pop. Wides : reflet et ressort.
+function StudUI.AssetButton(parent: Instance, options: AssetOptions): TextButton
+	local template = StudUI.Asset(options.Asset)
+	local kind = string.split(options.Asset, "/")[1]
+	local size: Vector2 = options.Size or template:GetAttribute("Size")
+	local button: TextButton = make("TextButton", {
+		Name = options.Asset,
+		Text = "",
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		AnchorPoint = options.AnchorPoint or Vector2.zero,
+		Position = options.Position or UDim2.new(),
+		Size = UDim2.fromOffset(size.X, size.Y),
+	})
+	local face = template:Clone()
+	face.AnchorPoint = Vector2.new(0.5, 0.5)
+	face.Position = UDim2.fromScale(0.5, 0.5)
+	face.Size = UDim2.fromScale(1, 1)
+	face.Parent = button
+	local glow = template:GetAttribute("Glow")
+	if StudUI.Theme.Glow and typeof(glow) == "Color3" then
+		StudUI.Glow(face, glow, 0.5)
+	end
+	if kind == "Wides" then
+		shine(face, 8)
+	else
+		gleam(face)
+	end
+	if options.Text then
+		StudUI.Label(face, options.Text, options.TextSize or math.floor(size.Y * 0.65))
+	end
+	jelly(button, face, kind == "Squares")
+	local burst = template:GetAttribute("Burst")
+	button.Activated:Connect(function()
+		if type(burst) == "string" then
+			StudUI.Burst(button, burst, math.min(size.X, size.Y))
+		end
+		if options.OnClick then
+			options.OnClick()
+		end
+	end)
+	button.Parent = parent
+	return button
+end
+
 export type Window = { Root: Frame, Body: Frame, Close: () -> () }
+
+-- Fenêtre avec les textures installées ; disposition relevée dans le modèle de référence.
+function StudUI.AssetWindow(gui: ScreenGui, title: string, color: string, size: Vector2?): Window
+	local template = StudUI.Asset("Windows/" .. color)
+	local total: Vector2 = size or template:GetAttribute("Size")
+	local root = StudUI.Anchor(gui, Vector2.new(0.5, 0.5), total)
+	root.Name = title
+	root.ZIndex = 5
+	local image = template:Clone()
+	image.Size = UDim2.fromScale(1, 1)
+	image.Parent = root
+
+	local label = StudUI.Label(root, title, 64)
+	label.AnchorPoint = Vector2.zero
+	label.Position = UDim2.fromScale(0.022, 0.04)
+	label.Size = UDim2.fromScale(0.733, 0.184)
+
+	local body: Frame = make("Frame", {
+		Name = "Body",
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.7,
+		BorderSizePixel = 0,
+		Position = UDim2.fromScale(0.08, 0.29),
+		Size = UDim2.fromScale(0.832, 0.673),
+		ZIndex = 2,
+	}, root)
+	outline(body)
+
+	local function close()
+		root:Destroy()
+	end
+	local cross = StudUI.AssetButton(root, {
+		Asset = "Icons/EXIT",
+		Size = Vector2.new(total.X * 0.123, total.Y * 0.164),
+		Position = UDim2.fromScale(0.913, -0.02),
+		OnClick = close,
+	})
+	cross.ZIndex = 4
+
+	return { Root = root, Body = body, Close = close }
+end
 
 -- Bandeau à studs (104 px), corps translucide en retrait de 20 px, fermeture rouge à cheval sur le coin.
 function StudUI.Window(gui: ScreenGui, title: string, paletteName: string, size: Vector2?): Window

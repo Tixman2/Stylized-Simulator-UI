@@ -4,9 +4,10 @@
 - Kit d'UI Roblox style stud de simulateur : `src/StudUI.luau`, démo `examples/hud_demo.client.luau`.
 - Référence : `docs/analyse-modele.md` (prioritaire) et `docs/analyse-video.md`.
 - État : code **jamais exécuté** dans Roblox Studio. Premier travail : le tester et corriger.
-- Aucun asset tiers dans le dépôt.
+- Aucun asset tiers dans le dépôt. Textures : `tools/install_assets.luau` (jamais testé).
+- IA : `SKILL.md` et `docs/effets.md`. Labo : `lab/index.html`, références : `python3 tools/render_refs.py`.
 
 ## Un peu important
-- Non repris : images, sons, flash arc-en-ciel des carrés vierges.
+- Le labo est une simulation JavaScript : garder ses réglages identiques à `StudUI.Theme`.
 - Ne jamais committer le `.rbxm`, son code ou ses identifiants d'images.
 - Studs dessinés coûteux en instances : prévoir `Theme.StudImage`.

@@ -31,7 +31,6 @@ Un `ScreenGui` avec trois groupes : planche de fenêtres, planche de boutons, HU
 Recherche dans les scripts : aucun `require`, `loadstring`, `getfenv`, appel HTTP ni remote repéré.
 Services utilisés : TweenService, RunService, UserInputService, Debris, ContentProvider.
 
-## Écarts du kit
-Le kit applique un seul ressort (valeurs des boutons à icône) à tous les boutons, y compris les larges.
-Les studs sont des objets de taille fixe : ils ne se déforment pas avec le ressort, contrairement aux images du modèle.
-Il ne reprend ni les images, ni les sons, ni le flash arc-en-ciel. Manette et clavier ne déclenchent pas l'écrasement au maintien.
+## Effets repris par le kit
+Voir [effets.md](effets.md), qui liste aussi les écarts.
+Les studs dessinés sont des objets de taille fixe : ils ne se déforment pas avec le ressort.
