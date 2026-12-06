@@ -4,7 +4,10 @@ Roblox (Luau) kit and Claude Code skill for stud-style simulator interfaces.
 
 > **Status: v1, untested.** The code has not been run in Roblox Studio yet.
 
-![Shop mock-up](refs/screens/0_shop.png)
+![All reference screens](refs/screens/overview.jpg)
+
+> **AI agents: read [`SKILL.md`](SKILL.md) first.** Same textures and effects, but **never copy a layout**
+> from `refs/screens/` or `examples/`. Every new screen needs its own structure.
 
 ## Contents
 | Path | What it is |

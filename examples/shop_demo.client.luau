@@ -1,5 +1,6 @@
 --!strict
 -- LocalScript in StarterPlayerScripts. Needs StudUI and the textures (tools/install_assets.luau).
+-- API example only: do not reuse this layout for a new screen (see SKILL.md).
 -- Shop with tabs. Square color = rarity. Price turns red when the player lacks gems.
 -- Gems and prices are examples: the server must decide every purchase.
 local Players = game:GetService("Players")

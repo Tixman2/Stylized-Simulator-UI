@@ -17,16 +17,24 @@ description: Build a stud-style Roblox simulator UI (HUD, buttons, windows, text
 - the menus and how they are organized (grid, list, tabs, bottom or side bar);
 - the texts, and the icons and colors chosen for what each button does.
 
-Do not reproduce the video's HUD (HOME / SHOP / CENTRE at the top, grid on the left, "$ 1000", SETTING'S)
-unless the user asks for a copy. Before coding, describe the proposed structure in a few lines.
+**Never copy a layout** from the video, `refs/screens/` (8 mock-ups) or `examples/`, unless the user
+explicitly asks for a copy. They show the style and how to call the functions, not screens to rebuild.
+Asked for "a shop" when `refs/screens/0_shop.png` and `examples/shop_demo.client.luau` exist? Build a different shop.
+
+### Before writing any UI code
+Write a short brief and show it to the user:
+1. What the screen is for, in the user's game.
+2. The layout: where the window sits, how items are arranged (grid, list, carousel, tabs, sidebar...).
+3. **Differences**: at least 3 concrete layout differences from the closest screen in `refs/screens/`
+   and from `examples/` (e.g. tabs on the side instead of the top, list instead of grid, currency at the bottom).
+If you cannot name 3 differences, redesign before coding.
 
 1. Read `docs/ui-rules.md`, `docs/screens.md`, `docs/effects.md`. For the look: `refs/screens/` and `assets/`.
    `lab/` and `refs/*.png` only approximate the motion.
 2. Create the ModuleScript `ReplicatedStorage.StudUI` with the content of `src/StudUI.luau`.
 3. Install the textures (below). If that is impossible, tell the user; use the drawn buttons
    (`StudUI.Button`, `StudUI.Window`) only with their agreement.
-4. Read `examples/shop_demo.client.luau`, `examples/assets_demo.client.luau` (textures) or
-   `examples/hud_demo.client.luau` (drawn) for how to call the functions, not as layouts to copy.
+4. Read `examples/` only to learn the function calls. Do not reuse their layout, sizes, positions or item lists.
 5. Test in Studio (Play, mobile emulator, output, screenshot) before saying it is done.
 6. Third-party files allowed: those in `assets/` and `vendor/` (see `assets/CREDITS.md`). Nothing else without permission.
 
