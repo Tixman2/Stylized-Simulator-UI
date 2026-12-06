@@ -50,5 +50,6 @@ avoir installé les textures.
 ```lua
 StudUI.AssetButton(parent, { Asset = "Icons/SHOP", OnClick = openShop })
 StudUI.AssetButton(parent, { Asset = "Wides/GREEN", Text = "BUY" })
+StudUI.AssetButton(parent, { Asset = "Squares/PURPLE", Icon = "PET" }) -- carré coloré + icône seule
 local window = StudUI.AssetWindow(gui, "SHOP", "RED")
 ```

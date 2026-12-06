@@ -534,8 +534,16 @@ function StudUI.Asset(path: string): ImageLabel
 	return current :: ImageLabel
 end
 
+-- Image seule d'une icône (sans fond), pour la poser sur un carré ou dans un texte.
+function StudUI.IconImage(name: string): string
+	local image = StudUI.Asset("Icons/" .. name):GetAttribute("Burst")
+	assert(type(image) == "string", "StudUI: pas d'image seule pour " .. name)
+	return image
+end
+
 export type AssetOptions = {
 	Asset: string,
+	Icon: string?, -- nom d'icône posée sur la texture, ex. "PET" sur "Squares/PURPLE"
 	Text: string?,
 	Size: Vector2?,
 	Position: UDim2?,
@@ -572,11 +580,24 @@ function StudUI.AssetButton(parent: Instance, options: AssetOptions): TextButton
 	else
 		gleam(face)
 	end
+	local iconImage = if options.Icon then StudUI.IconImage(options.Icon) else nil
+	if iconImage then
+		make("ImageLabel", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.78, 0.78),
+			ScaleType = Enum.ScaleType.Fit,
+			Image = iconImage,
+			ZIndex = 3,
+		}, face)
+	end
 	if options.Text then
 		StudUI.Label(face, options.Text, options.TextSize or math.floor(size.Y * 0.65))
 	end
-	jelly(button, face, kind == "Squares")
-	local burst = template:GetAttribute("Burst")
+	jelly(button, face, kind == "Squares" and not iconImage)
+	local burst = iconImage or template:GetAttribute("Burst")
 	button.Activated:Connect(function()
 		if type(burst) == "string" then
 			StudUI.Burst(button, burst, math.min(size.X, size.Y))
