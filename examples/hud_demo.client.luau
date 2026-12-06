@@ -1,5 +1,6 @@
 --!strict
 -- LocalScript in StarterPlayerScripts. StudUI: ModuleScript in ReplicatedStorage.
+-- API example only: do not reuse this layout for a new screen (see SKILL.md).
 -- Buttons drawn in code, no textures needed. Layout close to the reference video (HUD + settings window).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

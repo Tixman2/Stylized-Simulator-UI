@@ -4,8 +4,7 @@ Mock-ups in `refs/screens/`, with the real textures (`assets/`, see `assets/CRED
 Original layouts, English text. Square color = rarity: WHITE, GREEN, BLUE, PURPLE, YELLOW, RAINBOW.
 Stand-in font: FredokaOne in game. `overview.jpg` shows them side by side.
 
-These are **layout models**: reuse their organization for the user's game, do not copy them as they are
-(see the rule in `SKILL.md`). Only the shop exists in code (`examples/shop_demo.client.luau`).
+These show the **style**, not layouts to copy. A new screen must differ from all of them (see `SKILL.md`). Only the shop exists in code (`examples/shop_demo.client.luau`).
 Progress bars and text inputs have no function in the kit yet.
 
 | Screen | File | Textures |

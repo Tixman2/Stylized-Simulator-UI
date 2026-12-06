@@ -1,5 +1,6 @@
 --!strict
 -- LocalScript in StarterPlayerScripts. Needs StudUI and the textures (tools/install_assets.luau).
+-- API example only: do not reuse this layout for a new screen (see SKILL.md).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StudUI = require(ReplicatedStorage:WaitForChild("StudUI")) :: any
