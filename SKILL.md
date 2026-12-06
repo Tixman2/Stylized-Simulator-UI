@@ -5,7 +5,8 @@ description: Construire une interface Roblox de simulateur au style stud (HUD, b
 
 # UI stud de simulateur
 
-1. Lire `docs/regles-ui.md` et `docs/effets.md` (planches dans `refs/`).
+1. Lire `docs/regles-ui.md`, `docs/reperes-video.md` et `docs/effets.md`. Pour l'apparence, demander à l'utilisateur
+   des captures de la vidéo. Ne pas imiter `refs/` ni `lab/` : approximations pour les mouvements seulement.
 2. Créer le ModuleScript `ReplicatedStorage.StudUI` avec le contenu de `src/StudUI.luau`.
 3. Textures : voir ci-dessous. Sans elles, utiliser les boutons dessinés (`StudUI.Button`, `StudUI.Window`).
 4. Partir de `examples/assets_demo.client.luau` (textures) ou `examples/hud_demo.client.luau` (dessiné).

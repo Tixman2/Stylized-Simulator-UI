@@ -1,5 +1,7 @@
 # Effets : référence pour les IA
 
+> `refs/` et `lab/` reproduisent mal l'apparence. Pour le visuel, voir [reperes-video.md](reperes-video.md).
+
 Planches dans `refs/` et courbes dans `refs/effets.json`, générées par `python3 tools/render_refs.py`
 à partir de `lab/index.html`. C'est une **simulation** des réglages, pas une capture de Roblox.
 Les réglages viennent du modèle de référence (voir [analyse-modele.md](analyse-modele.md)).

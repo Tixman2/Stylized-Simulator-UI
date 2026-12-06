@@ -12,7 +12,8 @@ Kit Roblox (Luau) et skill Claude Code pour construire des interfaces « stud »
 | `tools/install_assets.luau` | Installe les textures du modèle STUDUI depuis Roblox |
 | `examples/assets_demo.client.luau` | HUD avec ces textures |
 | `lab/index.html` | Labo : essayer les effets dans un navigateur |
-| `docs/effets.md`, `refs/` | Réglages, planches et courbes des effets (pour les IA) |
+| `docs/reperes-video.md` | Références visuelles : moments clés de la vidéo |
+| `docs/effets.md`, `refs/` | Réglages et courbes des effets (planches approximatives) |
 | `docs/analyse-video.md` | Mesures : tailles, couleurs, animations |
 | `docs/analyse-modele.md` | Valeurs réelles lues dans le modèle |
 | `docs/regles-ui.md` | Règles de style, de mise en page et de performance |
